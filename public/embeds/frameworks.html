@@ -126,7 +126,7 @@ h2 small { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; lette
 .two { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 6px; }
 
 /* One column below 900 px: the spine runs top to bottom. */
-@media (max-width: 979px) {
+@media (max-width: 639px) {
   .map { max-width: 640px; margin: 0 auto; width: 100%; grid-template-columns: minmax(0, 1fr); gap: 0;
     grid-template-areas: "rear" "sp" "p1" "tac" "a1" "pr" "bio" "a2" "p2" "adp" "rs" "a3" "lv"; }
   .rear { margin-bottom: 10px; }
@@ -321,5 +321,6 @@ map.addEventListener("click", e => {
 map.addEventListener("focusin", e => { if (!pinned) spot(idFrom(e.target)); });
 map.addEventListener("keydown", e => { if (e.key === "Escape") { pinned = null; spot(null); } });
 </script>
+<script>{const fit=()=>{const w=window.innerWidth,d=document.documentElement;if(w>=640&&w<1000){d.style.zoom=(w/1000).toFixed(4);document.body.style.minWidth="1000px";}else{d.style.zoom="";document.body.style.minWidth="";}};fit();window.addEventListener("resize",fit);}</script>
 </body>
 </html>
