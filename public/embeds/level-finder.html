@@ -173,7 +173,15 @@ body { padding: 8px; }
   var COURTS = [{ id: "1", b: "1 court" }, { id: "2", b: "2 courts" }];
 
   var st;
-  function reset() { st = { step: 0, fmt: null, succ: null, close: null, players: null, courts: null }; }
+  function reset() { st = { step: 0, fmt: null, succ: null, close: null, players: null, courts: null, repeat: false }; }
+  var AIDS = {
+    g1: "challengers who lose twice in a row may catch-and-set once on contact 2.",
+    g1b: "a pair that trails by 3 serves from 3 m inside the end line.",
+    g2: "a team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.",
+    g3: "trailing by 3, one front-court attack per triple; trailing by 5, one catch-and-set per triple as well.",
+    g3b: "a team that trails by 3 serves from 2 m inside the end line.",
+    g4: "a team that goes three washes in a row without scoring gets its next coach ball as a high free ball to its setter's hands."
+  };
   reset();
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
@@ -237,8 +245,9 @@ body { padding: 8px; }
     if (s >= 2) move = "up"; else if (s === 1) move = "stay"; else move = "down";
     if (move === "up" && c === 5) move = "top";
     if (move === "down" && c === 0) move = "floor";
+    if (move === "down" && !st.repeat && AIDS[st.fmt]) move = "aid";
     target = move === "up" ? c + 1 : move === "down" ? c - 1 : c;
-    if (move === "stay" || move === "top" || move === "floor") game = st.fmt;
+    if (move === "stay" || move === "top" || move === "floor" || move === "aid") { game = st.fmt; target = c; }
     else game = LV[target].main;
     // same-level variations and aids
     if (move === "up" && st.fmt === "g1") alt = "<b>Not played G1b yet?</b> It is the same court with new scoring (practice 2) and one more tactical problem before G2.";
@@ -251,20 +260,23 @@ body { padding: 8px; }
       if (game === "g1") aid = "Play G1 with its adaptation table on: challengers who lose twice in a row may catch-and-set once on contact 2.";
       if (game === "g2") aid = "Play G2 with its adaptation table on: a team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.";
       if (game === "g3") aid = "Play G3 with its adaptation table on: trailing by 3, one front-court attack per triple; trailing by 5, one catch-and-set per triple.";
-      if (game === "g4") aid = "Play G4 with its adaptation table on: a team that loses three washes in a row gets a high free ball to its setter's hands. Volleyball Canada warns against moving to 6v6 too early.";
+      if (game === "g4") aid = "Play G4 with its adaptation table on: a team that goes three washes in a row without scoring gets a high free ball to its setter's hands. Volleyball Canada warns against moving to 6v6 too early.";
     }
+    if (move === "aid") aid = "Switch on " + G[st.fmt].code + "'s own aid: " + AIDS[st.fmt];
     if (move === "floor") aid = "Keep the court 4.5 m deep (the 6 m court is the adaptation for players who win twice), then try G1 with its catch-and-set aid.";
     return { move: move, cur: c, target: target, game: game, alt: alt, aid: aid };
   }
 
   function renderResult() {
     var d = decide(), g = G[d.game], s = st.succ, cur = G[st.fmt];
-    var verdict = { up: ["up", "Move up"], top: ["stay", "Stay at 6v6"], stay: ["stay", "Stay at this level"], down: ["down", "Move down"], floor: ["stay", "Stay at Level A"] }[d.move];
+    var verdict = { up: ["up", "Move up"], top: ["stay", "Stay at 6v6"], stay: ["stay", "Stay at this level"], down: ["down", "Move down"], aid: ["stay", "Aid first"], floor: ["stay", "Stay at Level A"] }[d.move];
     var why;
     if (d.move === "up") why = s + " of 3 serve-receives ended in a successful attack. That meets Volleyball Canada's two-out-of-three guideline (about 70% success), so move up one level.";
     else if (d.move === "top") why = s + " of 3 in 6v6: you have reached the goal of the progression. Keep 6v6 and use a small-sided game in the play-practice-play cycle to fix what 6v6 exposes.";
     else if (d.move === "stay" && d.cur === 5) why = "1 of 3 in 6v6 is below the two-out-of-three guideline. Keep 6v6 for now and count again; if the next count is also low, drop back to G4.";
     else if (d.move === "stay") why = "1 of 3 is below the two-out-of-three guideline. Stay on this game and let its adaptation rules do the levelling, then count 3 serve-receives again after the next game.";
+    else if (d.move === "aid") why = "0 of 3 is well below the two-out-of-three guideline. Before changing the game, change the rules: switch on this game's aid (modification-by-adaptation, Hopper, 2011) and count 3 serve-receives again. If it is still 0 of 3 with the aid on, then move down one level.";
+    else if (d.move === "down" && st.repeat) why = "A second 0 of 3, even with the aid on, means the format is too hard right now. Drop back one level to build success, then move up again when two out of three come back.";
     else if (d.move === "down") why = "0 of 3 means the format is too hard right now. Drop back one level to build success, then move up again when two out of three come back.";
     else why = "0 of 3 at the first level. Stay on Level A and keep it simple.";
     var tip = "";
@@ -290,6 +302,7 @@ body { padding: 8px; }
       '<h2 class="lf-rec" tabindex="-1"><small>Play next</small>' + (d.game === "6v6" ? "" : g.code + " ") + esc(g.name) + "</h2>" +
       '<p class="lf-why">' + why + "</p>" +
       (d.aid ? '<p class="lf-alt"><b>Aid on:</b> ' + esc(d.aid) + "</p>" : "") +
+      (d.move === "aid" ? '<p><button type="button" class="lf-btn" data-repeat="1">Still 0 of 3 with the aid on</button></p>' : "") +
       (d.alt ? '<p class="lf-alt">' + d.alt + "</p>" : "") +
       '<p class="lf-tip">' + tip + "</p>" +
       '<p class="lf-site"><span class="lf-label">On the site</span><br><a href="' + HOME + '" target="_blank" rel="noopener">' + esc(g.page) + "</a></p></div>";
@@ -311,7 +324,8 @@ body { padding: 8px; }
     if (!b || b.disabled) return;
     var ds = b.dataset;
     if (ds.fmt) { st.fmt = ds.fmt; go(1); }
-    else if (ds.succ !== undefined) { st.succ = +ds.succ; go(2); }
+    else if (ds.succ !== undefined) { st.succ = +ds.succ; st.repeat = false; go(2); }
+    else if (ds.repeat) { st.repeat = true; renderPanel(true); }
     else if (ds.close) { st.close = ds.close; go(3); }
     else if (ds.players || ds.courts) {
       if (ds.players) st.players = ds.players; else st.courts = ds.courts;
