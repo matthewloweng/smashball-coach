@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G4 animated court diagram</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>body{margin:0;padding:8px;background:#fff}.ca+.ca{margin-top:24px}
+.ca {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --floor: #f3ece1; --courtfill: #dbe7f5; --line: #ffffff; --net: #142030;
+  --teamA: #1f5aa6; --teamB: #d4520f; --wait: #8a96a6; --coach: #2b8a3e; --ball: #f2b705;
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; max-width: 1040px; margin: 0 auto;
+}
+.ca * { box-sizing: border-box; }
+.ca-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.ca-title { display: flex; align-items: baseline; gap: 10px; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.55rem; line-height: 1.1; }
+.ca-code { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.1rem; }
+.ca-board { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); }
+.ca-board .bd { display: flex; align-items: center; gap: 6px; }
+.ca-board b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ca-pips { display: inline-flex; gap: 4px; }
+.ca-pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--teamB); display: block; }
+.ca-pips i.on { background: var(--teamB); }
+.ca-pips.a i { border-color: var(--teamA); } .ca-pips.a i.on { background: var(--teamA); }
+.ca-hot { background: var(--ball); color: var(--ink); font-weight: 700; padding: 0 8px; border-radius: 999px; font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; animation: ca-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes ca-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+.ca-stage { border-radius: 8px; overflow: hidden; }
+.ca-svg { width: 100%; height: auto; display: block; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.ca-out { fill: var(--floor); }
+.ca-court { fill: var(--courtfill); }
+.ca-court.ca-faint { fill: #e7eef7; }
+.ca-line { fill: none; stroke: var(--line); stroke-width: 3; }
+.ca-dash { stroke: var(--court); stroke-width: 2; stroke-dasharray: 6 5; }
+.ca-dim { font-size: 12px; fill: var(--muted); }
+.ca-note { font-size: 12px; fill: var(--muted); font-family: "Source Sans 3", sans-serif; font-weight: 600; letter-spacing: 0.02em; }
+.ca-net { stroke: var(--net); stroke-width: 6; stroke-linecap: round; }
+.ca-post { fill: var(--net); }
+.ca-antenna { stroke: #e03131; stroke-width: 5; stroke-dasharray: 3 3; }
+.ca-hatch-bg { fill: #e7ddcd; } .ca-hatch-line { stroke: #cdbfa8; stroke-width: 4; }
+.ca-zone rect { transition: fill 0.4s; }
+.ca-z-hatch rect { stroke: #b9a98e; stroke-width: 1; stroke-dasharray: 4 3; }
+.ca-z-open rect { fill: #cfe0f4; stroke: var(--court); stroke-width: 2; animation: ca-flash 0.6s ease-in-out 3 alternate; }
+.ca-z-score rect { fill: #fbf0cc; stroke: var(--ball); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ca-z-scorehot rect { fill: #f8de8a; stroke: var(--ball); stroke-width: 2; }
+.ca-z-rule rect { fill: rgba(212, 82, 15, 0.13); }
+.ca-z-off rect { fill: transparent; }
+@keyframes ca-flash { from { fill: #cfe0f4; } to { fill: #9fc3ec; } }
+.ca-zlabel { font-size: 12px; fill: #5a4a30; font-family: "Source Sans 3", sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+.ca-z-open .ca-zlabel { fill: var(--court); }
+.ca-trail { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.75; }
+.ca-t-attack { stroke: var(--teamB); stroke-width: 3; stroke-dasharray: none; opacity: 0.9; }
+.ca-t-attackA { stroke: var(--teamA); stroke-width: 3; stroke-dasharray: none; opacity: 0.9; }
+.ca-t-serve { stroke-dasharray: 8 5; }
+.ca-t-set { stroke-dasharray: 2 4; stroke-linecap: round; stroke-width: 2.5; }
+.ca-shadow { fill: #000; }
+.ca-ball { fill: var(--ball); stroke: #8a6a00; stroke-width: 1.5; }
+.ca-burst { fill: none; stroke: var(--ball); stroke-width: 4; }
+.ca-p circle { stroke: #fff; stroke-width: 2.5; }
+.ca-rA circle { fill: var(--teamA); } .ca-rB circle { fill: var(--teamB); } .ca-rW circle { fill: var(--wait); } .ca-rC circle { fill: var(--coach); }
+.ca-plabel { fill: #fff; font-size: 14px; font-weight: 600; font-family: "Barlow Condensed", sans-serif; }
+.ca-callout rect { fill: var(--ink); }
+.ca-callout text { fill: #fff; font-size: 14px; font-family: "Barlow Condensed", sans-serif; font-weight: 600; letter-spacing: 0.03em; }
+.ca-cap { min-height: 3.3em; display: flex; align-items: flex-start; gap: 10px; font-size: 1.08rem; line-height: 1.4; }
+.ca-tag { flex: none; font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem; padding: 2px 9px; border-radius: 4px; background: var(--court); color: #fff; margin-top: 2px; }
+.ca-tag-E { background: #d4520f; } .ca-tag-A { background: #2b8a3e; } .ca-tag-T { background: #6741d9; } .ca-tag-G { background: #495057; }
+.ca-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ca-btn { font: inherit; font-size: 0.85rem; min-width: 44px; min-height: 36px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0 10px; }
+.ca-btn:hover { border-color: var(--court); }
+.ca-play { background: var(--court); color: #fff; border-color: var(--court); }
+.ca-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.ca-chip { font: inherit; font-size: 0.85rem; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
+.ca-chip[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ca-btn:focus-visible, .ca-chip:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+.ca-bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; cursor: pointer; }
+.ca-bar i { display: block; height: 100%; background: var(--court); width: 0; }
+.ca-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--muted); }
+.ca-legend li { display: flex; align-items: center; gap: 6px; }
+.ca-k { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.ca-k.kA { background: var(--teamA); } .ca-k.kB { background: var(--teamB); } .ca-k.kW { background: var(--wait); } .ca-k.kC { background: var(--coach); }
+.ca-k.kBall { background: var(--ball); border: 1.5px solid #8a6a00; width: 12px; height: 12px; }
+.ca-k.kAtk { width: 20px; height: 3px; border-radius: 0; background: var(--teamB); }
+.ca-k.kPass { width: 20px; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); }
+.ca-k.kHatch { border-radius: 2px; background: repeating-linear-gradient(45deg, #cdbfa8 0 3px, #e7ddcd 3px 7px); }
+.ca-k.kScore { border-radius: 2px; background: #fbf0cc; border: 1.5px dashed var(--ball); }
+.ca-k.kRule { border-radius: 2px; background: rgba(212, 82, 15, 0.2); }
+@media (max-width: 560px) {
+  .ca { padding: 10px; }
+  .ca-title { font-size: 1.25rem; }
+  .ca-cap { font-size: 0.98rem; min-height: 4.2em; }
+}
+@media (prefers-reduced-motion: reduce) { .ca-hot, .ca-z-open rect { animation: none; } }
+.ca-t-hidden { display: none; }
+.ca-noteline { font-size: 0.85rem; color: var(--muted); margin-top: -6px; }
+</style></head><body>
+<div class="ca" id="anim-g4"></div>
+<script>// Court animation engine. Coordinates are metres:
+// u = distance from the net (negative = left side, positive = right side), v = across the court.
+(function () {
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const S = 40; // px per metre
+  const LIFT = 0.32; // screen lift per metre of ball height
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function pathPoint(pts, t) {
+    if (pts.length === 1) return pts[0];
+    const seg = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      seg.push(d);
+      total += d;
+    }
+    if (total === 0) return pts[pts.length - 1];
+    let target = t * total;
+    for (let i = 0; i < seg.length; i++) {
+      if (target <= seg[i] || i === seg.length - 1) {
+        const f = seg[i] === 0 ? 1 : Math.min(1, target / seg[i]);
+        return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)];
+      }
+      target -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+
+  window.CourtAnim = function (root, G) {
+    const b = G.bounds; // {u0,u1,v0,v1}
+    const X = (u) => (u - b.u0) * S;
+    const Y = (v) => (v - b.v0) * S;
+    const W = (b.u1 - b.u0) * S;
+    const H = (b.v1 - b.v0) * S;
+    const TOP = 30; // room for ball height above the court
+
+    root.innerHTML = `
+      <div class="ca-head">
+        <div class="ca-title"><span class="ca-code">${G.code}</span><span>${G.name}</span></div>
+        <div class="ca-board" aria-live="off"></div>
+      </div>${G.note ? `<div class="ca-noteline">${G.note}</div>` : ""}
+      <div class="ca-stage"></div>
+      <div class="ca-cap" aria-live="polite"><span class="ca-tag"></span><span class="ca-text"></span></div>
+      <div class="ca-ctrl">
+        <button class="ca-btn ca-prev" aria-label="Previous step">&#9664;&#9664;</button>
+        <button class="ca-btn ca-play" aria-label="Play">&#9654;</button>
+        <button class="ca-btn ca-next" aria-label="Next step">&#9654;&#9654;</button>
+        <div class="ca-chips" role="tablist" aria-label="Scenes"></div>
+        <button class="ca-btn ca-speed" aria-label="Playback speed">1x</button>
+      </div>
+      <div class="ca-bar"><i></i></div>
+      <ul class="ca-legend"></ul>`;
+
+    const svg = el("svg", { viewBox: `0 ${-TOP} ${W} ${H + TOP}`, class: "ca-svg", role: "img", "aria-label": G.alt || G.name });
+    root.querySelector(".ca-stage").appendChild(svg);
+    const defs = el("defs", {}, svg);
+    const pat = el("pattern", { id: G.code + "hatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { width: 8, height: 8, class: "ca-hatch-bg" }, pat);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "ca-hatch-line" }, pat);
+
+    // Static court
+    const gFloor = el("g", {}, svg);
+    el("rect", { x: 0, y: -TOP, width: W, height: H + TOP, class: "ca-out" }, gFloor);
+    for (const c of G.courts) el("rect", { x: X(c.u0), y: Y(c.v0), width: (c.u1 - c.u0) * S, height: (c.v1 - c.v0) * S, class: c.faint ? "ca-court ca-faint" : "ca-court" }, gFloor);
+
+    const gZones = el("g", {}, svg);
+    const zoneEls = {};
+    for (const z of G.zones || []) {
+      const g = el("g", { class: "ca-zone" }, gZones);
+      const r = el("rect", { x: X(z.u0), y: Y(z.v0), width: (z.u1 - z.u0) * S, height: (z.v1 - z.v0) * S }, g);
+      const t = el("text", { x: X((z.u0 + z.u1) / 2), y: Y((z.v0 + z.v1) / 2) + 4, class: "ca-zlabel", "text-anchor": "middle" }, g);
+      zoneEls[z.id] = { g, r, t, z };
+    }
+
+    const gLines = el("g", {}, svg);
+    for (const c of G.courts) {
+      if (c.faint) continue;
+      el("rect", { x: X(c.u0), y: Y(c.v0), width: (c.u1 - c.u0) * S, height: (c.v1 - c.v0) * S, class: "ca-line" }, gLines);
+    }
+    for (const l of G.lines || []) {
+      el("line", { x1: X(l.u), y1: Y(l.v0), x2: X(l.u), y2: Y(l.v1), class: l.dash ? "ca-line ca-dash" : "ca-line" }, gLines);
+      if (l.label) el("text", { x: X(l.u), y: Y(l.v0) - 6, class: "ca-dim", "text-anchor": "middle" }, gLines).textContent = l.label;
+    }
+    // Net
+    el("line", { x1: X(0), y1: Y(G.net.v0), x2: X(0), y2: Y(G.net.v1), class: "ca-net" }, gLines);
+    for (const p of G.net.posts || []) el("circle", { cx: X(0), cy: Y(p), r: 5, class: "ca-post" }, gLines);
+    for (const a of G.net.antennas || []) {
+      el("line", { x1: X(0), y1: Y(a) - 9, x2: X(0), y2: Y(a) + 9, class: "ca-antenna" }, gLines);
+    }
+    for (const t of G.texts || []) el("text", { x: X(t.u), y: Y(t.v), class: "ca-note", "text-anchor": t.anchor || "middle" }, gLines).textContent = t.text;
+
+    const gTrail = el("g", {}, svg);
+    const trail = el("path", { class: "ca-trail" }, gTrail);
+    const burst = el("circle", { class: "ca-burst", r: 0 }, gTrail);
+    const gShadow = el("g", {}, svg);
+    const ballShadow = el("ellipse", { class: "ca-shadow", rx: 7, ry: 3.5 }, gShadow);
+    const gPlayers = el("g", {}, svg);
+    const pEls = {};
+    for (const p of G.players) {
+      const g = el("g", { class: "ca-p" }, gPlayers);
+      const c = el("circle", { r: 0.42 * S }, g);
+      const t = el("text", { "text-anchor": "middle", y: 5, class: "ca-plabel" }, g);
+      pEls[p.id] = { g, c, t };
+    }
+    const ball = el("circle", { class: "ca-ball", r: 7 }, svg);
+    const callout = el("g", { class: "ca-callout", opacity: 0 }, svg);
+    const coRect = el("rect", { rx: 6, height: 26 }, callout);
+    const coText = el("text", { y: 18, "text-anchor": "middle" }, callout);
+
+    // Build snapshots
+    const steps = G.steps;
+    const snaps = [];
+    let st = {
+      pos: Object.fromEntries(G.players.map((p) => [p.id, p.at])),
+      role: Object.fromEntries(G.players.map((p) => [p.id, p.role])),
+      ball: G.ballAt.slice(),
+      bh: 1,
+      board: Object.assign({}, G.board0),
+      zones: Object.fromEntries((G.zones || []).map((z) => [z.id, z.state])),
+    };
+    let tAcc = 0;
+    for (const s of steps) {
+      snaps.push({ t0: tAcc, st: JSON.parse(JSON.stringify(st)) });
+      const nx = JSON.parse(JSON.stringify(st));
+      if (s.moves) for (const id in s.moves) { const m = s.moves[id]; nx.pos[id] = Array.isArray(m[0]) ? m[m.length - 1] : m; }
+      if (s.roles) Object.assign(nx.role, s.roles);
+      if (s.ball) { nx.ball = s.ball.to; nx.bh = s.ball.endH != null ? s.ball.endH : 0.15; }
+      if (s.board) Object.assign(nx.board, s.board);
+      if (s.zones) Object.assign(nx.zones, s.zones);
+      st = nx;
+      tAcc += s.dur + (s.hold || 0);
+    }
+    const TOTAL = tAcc;
+
+    const sceneNames = G.scenes;
+    const chips = root.querySelector(".ca-chips");
+    const sceneStart = sceneNames.map((_, i) => steps.findIndex((s) => s.scene === i));
+    sceneNames.forEach((n, i) => {
+      const bt = document.createElement("button");
+      bt.className = "ca-chip";
+      bt.setAttribute("role", "tab");
+      bt.textContent = n;
+      bt.onclick = () => { seekStep(sceneStart[i]); };
+      chips.appendChild(bt);
+    });
+
+    const legend = root.querySelector(".ca-legend");
+    legend.innerHTML = (G.legend || []).map(([cls, label]) => `<li><span class="ca-k ${cls}"></span>${label}</li>`).join("");
+
+    const capTag = root.querySelector(".ca-tag");
+    const capText = root.querySelector(".ca-text");
+    const board = root.querySelector(".ca-board");
+    const barFill = root.querySelector(".ca-bar i");
+    let lastCap = -1, lastBoard = "";
+
+    function render(t) {
+      let i = 0;
+      while (i < snaps.length - 1 && snaps[i + 1].t0 <= t) i++;
+      const s = steps[i], sn = snaps[i].st, nx = i + 1 < snaps.length ? snaps[i + 1].st : null;
+      const local = Math.min(1, (t - snaps[i].t0) / s.dur);
+      const e = ease(local);
+      // players
+      for (const p of G.players) {
+        let pos = sn.pos[p.id];
+        if (s.moves && s.moves[p.id]) {
+          const m = s.moves[p.id];
+          const pts = [pos].concat(Array.isArray(m[0]) ? m : [m]);
+          const d0 = s.delay && s.delay[p.id] ? s.delay[p.id] : 0;
+          const lt = Math.max(0, Math.min(1, (local - d0) / (1 - d0)));
+          pos = pathPoint(pts, ease(lt));
+        }
+        const role = s.roles && local > 0.5 ? s.roles[p.id] || sn.role[p.id] : sn.role[p.id];
+        const pe = pEls[p.id];
+        pe.g.setAttribute("transform", `translate(${X(pos[0])},${Y(pos[1])})`);
+        pe.g.setAttribute("class", "ca-p ca-r" + role);
+        pe.t.textContent = (G.roleLabel && G.roleLabel[role]) != null ? G.roleLabel[role] : p.label || "";
+      }
+      // ball
+      let bu = sn.ball[0], bv = sn.ball[1], bhh = sn.bh;
+      if (s.ball) {
+        const f = s.ball.ease === false ? local : Math.min(1, local);
+        const from = sn.ball, to = s.ball.to;
+        const h0 = sn.bh, h1 = s.ball.endH != null ? s.ball.endH : 0.15;
+        bu = lerp(from[0], to[0], f);
+        bv = lerp(from[1], to[1], f);
+        bhh = lerp(h0, h1, f) + 4 * s.ball.h * f * (1 - f);
+        // trail
+        let d = "";
+        for (let k = 0; k <= 24; k++) {
+          const ff = (k / 24) * f;
+          const uu = lerp(from[0], to[0], ff), vv = lerp(from[1], to[1], ff);
+          const hh = lerp(h0, h1, ff) + 4 * s.ball.h * ff * (1 - ff);
+          d += (k ? "L" : "M") + X(uu).toFixed(1) + "," + (Y(vv) - hh * LIFT * S).toFixed(1);
+        }
+        trail.setAttribute("d", d);
+        trail.setAttribute("class", "ca-trail ca-t-" + (s.ball.kind || "pass"));
+      } else if (!s.keepTrail) trail.setAttribute("d", "");
+      ball.setAttribute("cx", X(bu));
+      ball.setAttribute("cy", Y(bv) - bhh * LIFT * S);
+      ball.setAttribute("r", 7 + bhh * 0.9);
+      ballShadow.setAttribute("cx", X(bu));
+      ballShadow.setAttribute("cy", Y(bv) + 2);
+      ballShadow.setAttribute("opacity", Math.max(0.15, 0.5 - bhh * 0.07));
+      // burst on landing
+      if (s.burst && local > 0.98) {
+        const into = t - snaps[i].t0 - s.dur;
+        const bt = Math.min(1, Math.max(0, into / Math.max(500, s.hold || 0)));
+        const at = s.ball.to;
+        burst.setAttribute("cx", X(at[0]));
+        burst.setAttribute("cy", Y(at[1]));
+        burst.setAttribute("r", 8 + bt * 26);
+        burst.setAttribute("opacity", 1 - bt);
+      } else burst.setAttribute("opacity", 0);
+      // zones
+      for (const id in zoneEls) {
+        const ze = zoneEls[id];
+        let state = sn.zones[id];
+        if (s.zones && s.zones[id] && local > 0.3) state = s.zones[id];
+        ze.g.setAttribute("class", "ca-zone ca-z-" + state);
+        const lbl = ze.z.labels && ze.z.labels[state];
+        ze.t.textContent = lbl || "";
+        if (state === "hatch") ze.r.setAttribute("fill", `url(#${G.code}hatch)`); else ze.r.removeAttribute("fill");
+      }
+      // callout
+      if (s.callout && local > 0.15) {
+        const [cu, cv, txt] = s.callout;
+        coText.textContent = txt;
+        const w = Math.max(60, txt.length * 8.2 + 20);
+        coRect.setAttribute("width", w);
+        coRect.setAttribute("x", -w / 2);
+        coText.setAttribute("x", 0);
+        callout.setAttribute("transform", `translate(${X(cu)},${Y(cv) - 50})`);
+        callout.setAttribute("opacity", Math.min(1, (local - 0.15) * 5));
+      } else callout.setAttribute("opacity", 0);
+      // caption + board
+      if (lastCap !== i) {
+        lastCap = i;
+        capTag.textContent = s.tag || "";
+        capTag.style.display = s.tag ? "" : "none";
+        capTag.className = "ca-tag" + (s.tag ? " ca-tag-" + s.tag[0] : "");
+        capText.textContent = s.cap;
+        chips.querySelectorAll(".ca-chip").forEach((c, k) => c.setAttribute("aria-selected", k === s.scene ? "true" : "false"));
+      }
+      const bd = (local > 0.85 && s.board ? Object.assign({}, sn.board, s.board) : sn.board);
+      const html = G.renderBoard(bd);
+      if (html !== lastBoard) { board.innerHTML = html; lastBoard = html; }
+      barFill.style.width = ((t / TOTAL) * 100).toFixed(2) + "%";
+    }
+
+    let t = 0, playing = false, speed = 1, last = 0;
+    const playBtn = root.querySelector(".ca-play");
+    function setPlaying(p) {
+      playing = p;
+      playBtn.innerHTML = p ? "&#10074;&#10074;" : "&#9654;";
+      playBtn.setAttribute("aria-label", p ? "Pause" : "Play");
+      if (p) { last = performance.now(); requestAnimationFrame(tick); }
+    }
+    function tick(now) {
+      if (!playing) return;
+      t += (now - last) * speed;
+      last = now;
+      if (t >= TOTAL) t = 0;
+      render(t);
+      requestAnimationFrame(tick);
+    }
+    function seekStep(k) {
+      k = Math.max(0, Math.min(steps.length - 1, k));
+      t = snaps[k].t0 + 1;
+      render(t);
+    }
+    function curStep() { let i = 0; while (i < snaps.length - 1 && snaps[i + 1].t0 <= t) i++; return i; }
+    playBtn.onclick = () => setPlaying(!playing);
+    root.querySelector(".ca-prev").onclick = () => { const i = curStep(); seekStep(t - snaps[i].t0 > 400 ? i : i - 1); };
+    root.querySelector(".ca-next").onclick = () => seekStep(curStep() + 1);
+    const spBtn = root.querySelector(".ca-speed");
+    spBtn.onclick = () => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 1.5 : 1; spBtn.textContent = speed + "x"; };
+    root.querySelector(".ca-bar").onclick = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); t = ((ev.clientX - r.left) / r.width) * TOTAL; render(t); };
+
+    // expose for capture tools
+    root._anim = { total: TOTAL, renderAt: (ms) => { t = ms; render(ms); }, setPlaying };
+    render(1);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce && !/[?&]paused/.test(location.search)) {
+      if ("IntersectionObserver" in window) {
+        let started = false;
+        new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting && !started) { started = true; setPlaying(true); } } }, { threshold: 0.3 }).observe(root);
+      } else setPlaying(true);
+    }
+  };
+})();
+
+// G4 Wash 4v4: Bridge to 6v6. Left side = orange (B), right side = blue (A); the number in each dot is the team.
+(function () {
+  // Small G4-only styles (coach down-ball trail, scoreboard chips). Injected here so engine.js and style.css stay untouched.
+  if (typeof document !== "undefined" && !document.getElementById("g4-extra-css")) {
+    const s = document.createElement("style");
+    s.id = "g4-extra-css";
+    s.textContent =
+      ".ca .ca-t-down{stroke:var(--coach);stroke-width:3.5;stroke-dasharray:none;opacity:.95}" +
+      ".ca .ca-k.kDown{width:20px;height:3px;border-radius:0;background:var(--coach)}" +
+      ".ca .g4c{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-weight:700;font-size:12px;line-height:1;color:#fff;border:2px solid var(--rule);background:#fff;font-family:'Barlow Condensed',sans-serif}" +
+      ".ca .g4c.L{background:var(--teamB);border-color:var(--teamB)}.ca .g4c.R{background:var(--teamA);border-color:var(--teamA)}" +
+      ".ca .g4pt{background:var(--ink);color:#fff;font-weight:700;padding:0 8px;border-radius:999px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}" +
+      ".ca .g4ad{background:var(--coach);color:#fff;font-weight:700;padding:0 8px;border-radius:999px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}" +
+      ".ca .g4on{display:inline-flex;gap:4px}.ca .g4on i{width:12px;height:12px;border-radius:50%;border:2px solid var(--wait);display:block}.ca .g4on i.on{background:var(--wait)}";
+    document.head.appendChild(s);
+  }
+
+  const chip = (bd, side) => (side ? `<i class="g4c ${side}">${side === "L" ? bd.L : bd.R}</i>` : '<i class="g4c"></i>');
+
+  window.GAME_G4 = {
+    code: "G4",
+    name: "Wash 4v4: Bridge to 6v6",
+    alt: "Animated top-down diagram of Wash 4v4 on a full volleyball court: two teams of four play a serve rally (big point), then the coach tosses a free ball to the team that lost it (little point). Winning both scores a point; a split is a wash. Players get off the net in transition, the leading team gets a hard down-ball, teams rotate positions when they score, the waiting team swaps in, and the session ends with 6v6.",
+    bounds: { u0: -11.9, u1: 11.9, v0: -1.65, v1: 11.0 },
+    courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
+    net: { v0: -0.6, v1: 9.6, posts: [-0.6, 9.6] },
+    lines: [
+      { u: -3, v0: 0, v1: 9 },
+      { u: 3, v0: 0, v1: 9 },
+    ],
+    zones: [],
+    texts: [
+      { u: 0.6, v: 10.6, text: "Coach feeds from the sideline", anchor: "start" },
+    ],
+    players: [
+      { id: "L1", role: "B", at: [-1.3, 2.3], label: "1" },
+      { id: "L2", role: "B", at: [-1.3, 6.7], label: "1" },
+      { id: "L3", role: "B", at: [-5.8, 2.6], label: "1" },
+      { id: "L4", role: "B", at: [-5.8, 6.4], label: "1" },
+      { id: "R1", role: "A", at: [1.3, 2.3], label: "2" },
+      { id: "R2", role: "A", at: [1.3, 6.7], label: "2" },
+      { id: "R3", role: "A", at: [9.8, 2.6], label: "2" },
+      { id: "R4", role: "A", at: [5.8, 6.4], label: "2" },
+      { id: "W1", role: "W", at: [-10.9, 2.6], label: "3" },
+      { id: "W2", role: "W", at: [-10.9, 3.8], label: "3" },
+      { id: "W3", role: "W", at: [-10.9, 5.0], label: "3" },
+      { id: "W4", role: "W", at: [-10.9, 6.2], label: "3" },
+      { id: "C", role: "C", at: [0, 10.4], label: "C" },
+    ],
+    ballAt: [9.8, 2.6],
+    board0: { L: 1, R: 2, sL: 0, sR: 0, big: null, little: null, res: "", ad: "", on: 0, end: false },
+    renderBoard: (bd) =>
+      bd.end
+        ? `<span class="bd"><span class="g4ad">Session ends: 6v6 on court 2</span></span>`
+        : `<span class="bd">Team ${bd.L} <b>${bd.sL}</b> - <b>${bd.sR}</b> Team ${bd.R}<span style="margin-left:4px">(to 3)</span></span>` +
+          `<span class="bd">Big ${chip(bd, bd.big)} Little ${chip(bd, bd.little)}` +
+          (bd.res === "wash" ? '<span class="ca-hot">Wash: no point</span>' : bd.res === "point" ? `<span class="g4pt">+1 Team ${bd.big === "L" ? bd.L : bd.R}</span>` : "") +
+          `</span>` +
+          (bd.on ? `<span class="bd">Team 2 times on <span class="g4on">${[0, 1, 2].map((k) => `<i class="${k < bd.on ? "on" : ""}"></i>`).join("")}</span></span>` : "") +
+          (bd.ad ? `<span class="bd"><span class="g4ad">${bd.ad}</span></span>` : ""),
+    scenes: ["1. Big point", "2. Little point", "3. Win both", "4. Adaptation", "5. Rotate, then 6v6"],
+    legend: [
+      ["kB", "Left side (number = team)"],
+      ["kA", "Right side"],
+      ["kW", "Waiting team: observes with the GPAI form"],
+      ["kC", "Coach (C)"],
+      ["kBall", "Ball"],
+      ["kAtk", "Attack"],
+      ["kPass", "Serve, pass, set or free ball"],
+      ["kDown", "Coach's hard down-ball"],
+    ],
+    steps: [
+      // ---------- Scene 1: big point (serve rally) ----------
+      { scene: 0, dur: 2200, hold: 300, tag: "R · Representation", cap: "Wash 4v4: two front and two back on each side, the closest small game to 6v6. Team 3 waits behind the end line and observes with the GPAI form." },
+      { scene: 0, dur: 1300, cap: "Big point first: a normal serve rally. Team 2 serves.", ball: { to: [-5.6, 3.2], h: 3.4, endH: 0.7, kind: "serve" }, moves: { L3: [-5.6, 3.2], R3: [5.8, 2.6] }, delay: { R3: 0.35 } },
+      { scene: 0, dur: 950, cap: "Team 1 passes to the setter...", ball: { to: [-1.0, 5.6], h: 1.6, endH: 1.8 }, moves: { L2: [-1.0, 5.6], L1: [-3.6, 1.8], R2: [2.8, 6.0], R3: [6.0, 2.4], R4: [5.6, 5.6] } },
+      { scene: 0, dur: 950, cap: "...sets...", ball: { to: [-0.9, 2.4], h: 1.6, endH: 2.4, kind: "set" }, moves: { L1: [[-2.6, 2.1], [-1.25, 2.45]], R1: [0.6, 2.4] } },
+      { scene: 0, dur: 560, cap: "...and attacks. Team 2 digs.", ball: { to: [5.6, 5.6], h: 0.1, endH: 0.7, kind: "attack" } },
+      { scene: 0, dur: 1100, hold: 300, tag: "E · Exaggeration", cap: "Transition: after the dig, the front players get off the net. The setter turns to the target and the hitter backs out to approach.", ball: { to: [1.0, 3.4], h: 2.4, endH: 1.8 }, moves: { R1: [1.0, 3.4], R2: [3.6, 7.2], L1: [-2.8, 3.0], L2: [-0.6, 6.6], L3: [-6.0, 3.2], L4: [-5.8, 6.6] } },
+      { scene: 0, dur: 950, hold: 1300, tag: "T · Tactics: time", cap: "After you dig, how do you buy time for the hitter to get off the net and approach?", ball: { to: [0.9, 6.6], h: 1.6, endH: 2.4, kind: "set" }, moves: { R2: [[2.5, 6.9], [1.25, 6.65]] } },
+      { scene: 0, dur: 560, hold: 1100, burst: true, cap: "A high dig to the middle buys that time. Team 2 attacks and wins the big point.", ball: { to: [-7.6, 4.9], h: 0.1, kind: "attackA" }, board: { big: "R" }, callout: [-7.6, 4.9, "Big point: Team 2"] },
+
+      // ---------- Scene 2: little point (coach free ball) ----------
+      { scene: 1, dur: 800, tag: "E · Exaggeration", cap: "Little point: the coach immediately tosses a free ball to the team that lost the big point.", ball: { to: [0, 10.4], h: 0.6, endH: 1.2, kind: "hidden" }, moves: { R1: [0.6, 2.4], R2: [2.8, 6.0] } },
+      { scene: 1, dur: 1150, tag: "E · Exaggeration", cap: "Team 1's front players drop off the net: the setter to the target, the hitter out to approach.", ball: { to: [-5.4, 6.0], h: 3, endH: 0.7 }, moves: { L4: [-5.4, 6.0], L2: [-1.0, 5.6], L1: [-3.6, 1.8] } },
+      { scene: 1, dur: 950, cap: "Pass...", ball: { to: [-1.0, 5.6], h: 1.6, endH: 1.8 } },
+      { scene: 1, dur: 950, cap: "...set...", ball: { to: [-0.9, 2.4], h: 1.6, endH: 2.4, kind: "set" }, moves: { L1: [[-2.6, 2.1], [-1.25, 2.45]] } },
+      { scene: 1, dur: 560, hold: 1400, burst: true, cap: "...kill. Team 1 wins the little point. One each is a split: a wash, and nobody scores.", ball: { to: [7.6, 8.3], h: 0.1, kind: "attack" }, board: { little: "L", res: "wash" }, callout: [7.6, 8.3, "Wash: no point"] },
+
+      // ---------- Scene 3: win both = 1 point, rotate ----------
+      { scene: 2, dur: 900, hold: 1100, tag: "E · Exaggeration", cap: "Next wash: Team 2 wins the big point and the little point. Win both balls = 1 point.",
+        ball: { to: [0, 10.4], h: 0.6, endH: 1.2, kind: "hidden" },
+        moves: { L1: [-1.3, 2.3], L2: [-1.3, 6.7], L3: [-5.8, 2.6], L4: [-5.8, 6.4], R1: [1.3, 2.3], R2: [1.3, 6.7], R3: [5.8, 2.6], R4: [5.8, 6.4] },
+        board: { big: "R", little: "R", res: "point", sR: 1 } },
+      { scene: 2, dur: 1200, hold: 500, tag: "R · Rotation", cap: "Teams rotate positions each point they score. Team 2 moves one spot clockwise.",
+        moves: { R1: [5.8, 2.6], R3: [5.8, 6.4], R4: [1.3, 6.7], R2: [1.3, 2.3] }, callout: [3.55, 5.3, "Rotate"] },
+
+      // ---------- Scene 4: adaptation ----------
+      { scene: 3, dur: 1100, hold: 1400, tag: "A · Adaptation", cap: "Team 2 wins the next wash too (2-0) and rotates again. Two washes in a row: its next coach ball is a hard down-ball, not a free ball.",
+        moves: { R2: [5.8, 2.6], R1: [5.8, 6.4], R3: [1.3, 6.7], R4: [1.3, 2.3] },
+        board: { sR: 2, big: "R", little: "R", res: "point", ad: "Team 2: down-ball next" } },
+      { scene: 3, dur: 700, hold: 100, tag: "A · Adaptation", cap: "Next wash: Team 1 wins the big point, so the coach ball goes to Team 2...", board: { big: "L", little: null, res: "" } },
+      { scene: 3, dur: 450, hold: 700, tag: "A · Adaptation", cap: "...as a hard down-ball: fast and flat, much harder to control.", ball: { to: [5.6, 6.0], h: 0.25, endH: 0.7, kind: "down" }, moves: { R1: [5.6, 6.0] }, callout: [5.6, 6.0, "Hard down-ball"] },
+      { scene: 3, dur: 1000, hold: 1200, tag: "A · Adaptation", cap: "Team 2 digs it, but a hard ball is harder to turn into an attack. The leader has to work for every point.", ball: { to: [1.0, 3.4], h: 2.2, endH: 1.8 }, moves: { R4: [1.0, 3.4], R3: [3.6, 7.2], L2: [-0.6, 6.6], L1: [-2.8, 3.0], L3: [-6.0, 3.2], L4: [-5.8, 6.6] } },
+      { scene: 3, dur: 600, tag: "A · Adaptation", cap: "The trailing team's aid: lose three washes in a row and your next coach ball is a high free ball to your setter's hands.",
+        ball: { to: [-3.6, 10.4], h: 0.6, endH: 1.2, kind: "hidden" },
+        moves: { C: [-3.6, 10.4], R4: [1.3, 2.3], R3: [1.3, 6.7], R2: [5.8, 2.6], R1: [5.8, 6.4] },
+        board: { big: null, little: null, res: "", ad: "Lose 3 in a row: high ball to setter" } },
+      { scene: 3, dur: 1300, hold: 1200, tag: "A · Adaptation", cap: "The trailing team's aid: lose three washes in a row and your next coach ball is a high free ball to your setter's hands.",
+        ball: { to: [-1.0, 5.6], h: 3.6, endH: 1.8 }, moves: { L2: [-1.0, 5.6], L1: [-3.6, 1.8] }, callout: [-3.9, 5.3, "Setter's hands"] },
+
+      // ---------- Scene 5: rotation, waiting team, 6v6 ----------
+      { scene: 4, dur: 600, hold: 900, cap: "Team 2 goes on to win 3-0. Games go to 3 points.",
+        ball: { to: [0, 10.4], h: 0.6, endH: 1.2, kind: "hidden" },
+        moves: { C: [0, 10.4], L1: [-1.3, 2.3], L2: [-1.3, 6.7], L3: [-5.8, 2.6], L4: [-5.8, 6.4] },
+        board: { sR: 3, big: "R", little: "R", res: "point", ad: "" } },
+      { scene: 4, dur: 2600, hold: 600, tag: "R · Rotation", cap: "The winners stay on. Team 1 rotates off to observe with the GPAI form and Team 3 swaps in.",
+        roles: { L1: "W", L2: "W", L3: "W", L4: "W", W1: "B", W2: "B", W3: "B", W4: "B" },
+        moves: {
+          W1: [-1.3, 2.3], W2: [-5.8, 2.6], W3: [-5.8, 6.4], W4: [-1.3, 6.7],
+          L1: [[-1.3, -1.2], [-10.9, -1.2], [-10.9, 2.6]],
+          L3: [[-5.8, -1.2], [-10.9, -1.2], [-10.9, 3.8]],
+          L4: [[-5.8, 9.95], [-10.9, 9.95], [-10.9, 5.0]],
+          L2: [[-1.3, 9.95], [-10.9, 9.95], [-10.9, 6.2]],
+        },
+        delay: { L1: 0.3, L2: 0.3, L3: 0.3, L4: 0.3 },
+        board: { L: 3, sL: 0, sR: 0, big: null, little: null, res: "", on: 2 } },
+      { scene: 4, dur: 600, hold: 1000, tag: "A · Adaptation", cap: "Stay on court three times and you rotate off, even if you win. Team 2 wins again and is now on for a third time.", board: { on: 3, ad: "Team 2: 3rd time on" }, callout: [3.55, 5.3, "3rd time on"] },
+      { scene: 4, dur: 3000, hold: 500, tag: "R · Rotation", cap: "After that game Team 2 rotates off to observe, and Team 1 comes back on.",
+        roles: { R1: "W", R2: "W", R3: "W", R4: "W", L1: "A", L2: "A", L3: "A", L4: "A" },
+        moves: {
+          R2: [10.9, 2.6], R4: [10.9, 3.8], R3: [10.9, 5.0], R1: [10.9, 6.2],
+          L1: [[-10.9, -1.2], [6.6, -1.2], [6.6, 5.6], [5.8, 6.4]],
+          L3: [[-10.9, -1.2], [5.8, -1.2], [5.8, 2.6]],
+          L4: [[-10.9, -1.2], [2.4, -1.2], [2.4, 6.2], [1.3, 6.7]],
+          L2: [[-10.9, -1.2], [1.3, -1.2], [1.3, 2.3]],
+        },
+        delay: { L1: 0.3, L3: 0.36, L4: 0.42, L2: 0.48 },
+        board: { L: 3, R: 1, on: 0, ad: "" } },
+      { scene: 4, dur: 2600, hold: 300, tag: "R · Representation", cap: "The session ends with 6v6 on court 2 to check transfer to the full game.",
+        roles: { R1: "A", R2: "B", R3: "A", R4: "B" },
+        moves: {
+          W1: [-1.3, 1.5], W2: [-6.0, 1.5], W3: [-6.0, 7.5], W4: [-1.3, 7.5],
+          L2: [1.3, 1.5], L3: [6.0, 1.5], L1: [6.0, 7.5], L4: [1.3, 7.5],
+          R3: [6.0, 4.5], R1: [1.3, 4.5],
+          R2: [[10.9, -1.2], [-3.6, -1.2], [-3.6, 4.5], [-1.3, 4.5]],
+          R4: [[10.9, -1.2], [-3.6, -1.2], [-3.6, 4.5], [-6.0, 4.5]],
+        },
+        delay: { R3: 0.25, R4: 0.25 },
+        board: { end: true }, callout: [3.65, 4.0, "6v6 on court 2"] },
+      // Short closing step so the last board state shows (the engine applies a step's board from the next snapshot).
+      { scene: 4, dur: 100, hold: 1300, tag: "R · Representation", cap: "The session ends with 6v6 on court 2 to check transfer to the full game.", callout: [3.65, 4.0, "6v6 on court 2"] },
+    ],
+  };
+})();
+
+
+CourtAnim(document.getElementById("anim-g4"), window.GAME_G4);</script></body></html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<!--
+  Fix my game - Smashball to Tripleball coach tool (EPHE 437 extension project)
+  Google Sites: Insert > Embed > Embed code, paste this whole file.
+  Recommended embed height: 900 px (fits the whole tool at desktop width; on phones it scrolls inside the frame).
+  Self-contained: inline CSS and JS, Google Fonts only, no storage, no external data.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix my game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html, body { margin: 0; background: #fff; }
+body { padding: 8px; }
+.fx {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --orange: #d4520f; --ball: #f2b705; --green: #2b8a3e; --purple: #6741d9; --soft: #f4f7fb;
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.4;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 12px; max-width: 1040px; margin: 0 auto;
+}
+.fx * { box-sizing: border-box; }
+.fx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.fx-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1.1; }
+.fx-code { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.05rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.fx-sub { margin: -6px 0 0; color: var(--muted); font-size: 0.98rem; }
+.fx-btn { font: inherit; font-size: 0.95rem; font-weight: 600; min-height: 44px; min-width: 44px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0 14px; }
+.fx-btn:hover { border-color: var(--court); }
+.fx-body { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr); grid-template-areas: "pick answer" "why answer"; grid-template-rows: auto 1fr; gap: 12px 16px; align-items: start; }
+.fx-pick { grid-area: pick; } .fx-answer { grid-area: answer; } .fx-why { grid-area: why; }
+.fx-step { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.fx-step i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+.fx-step small { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; font-size: 0.72rem; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.fx-probs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fx-prob { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 54px; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; }
+.fx-prob b { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
+.fx-prob span { font-size: 0.82rem; color: var(--muted); line-height: 1.2; }
+.fx-prob:hover { border-color: var(--court); background: var(--soft); }
+.fx-prob[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: #fff; }
+.fx-prob[aria-pressed="true"] span { color: #dbe7f5; }
+.fx-games { display: flex; flex-wrap: wrap; gap: 6px; }
+.fx-chip { font: inherit; font-size: 0.92rem; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; min-height: 40px; }
+.fx-chip b { font-family: "Barlow Condensed", sans-serif; font-size: 1.05rem; }
+.fx-chip:hover { border-color: var(--court); }
+.fx-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fx-gamenote { margin: 8px 0 0; font-size: 0.86rem; color: var(--muted); min-height: 2.4em; }
+.fx-btn:focus-visible, .fx-prob:focus-visible, .fx-chip:focus-visible, .fx a:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+.fx-answer { background: var(--soft); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
+.fx-answer:focus { outline: none; }
+.fx-empty { margin: auto 0; text-align: center; color: var(--muted); padding: 28px 12px; }
+.fx-empty b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 1.35rem; color: var(--ink); margin-bottom: 4px; }
+.fx-ahead { display: flex; flex-direction: column; gap: 2px; }
+.fx-ahead h3 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-size: 1.35rem; line-height: 1.1; }
+.fx-ahead p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.fx-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 11px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; }
+.fx-n { grid-row: 1 / 5; width: 28px; height: 28px; border-radius: 50%; background: var(--ball); color: var(--ink); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+.fx-tags { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; }
+.fx-tag { font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; padding: 1px 8px; border-radius: 4px; color: #fff; background: var(--court); }
+.fx-tag.E { background: var(--orange); } .fx-tag.A { background: var(--green); } .fx-tag.T { background: var(--purple); }
+.fx-src { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.72rem; color: var(--muted); }
+.fx-src.x { color: #8a4a12; }
+.fx-change { margin: 2px 0 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.fx-reason { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.fx-reason b { color: var(--ink); font-weight: 600; }
+.fx-q { margin: 2px 0 0; border-left: 4px solid var(--ball); background: #fdf6dc; padding: 5px 10px; border-radius: 0 6px 6px 0; font-size: 0.94rem; }
+.fx-q span { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.7rem; color: #6b5200; text-transform: uppercase; letter-spacing: 0.04em; }
+.fx-note { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.fx-why { border-top: 1px solid var(--rule); padding-top: 9px; align-self: start; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+.fx-why b { color: var(--ink); }
+.fx-why a { color: var(--court); text-underline-offset: 2px; }
+@media (max-width: 680px) {
+  .fx-body { grid-template-columns: 1fr; grid-template-areas: "pick" "answer" "why"; grid-template-rows: auto; }
+  .fx-answer { min-height: 0; }
+}
+@media (max-width: 420px) {
+  body { padding: 4px; }
+  .fx { padding: 10px; }
+  .fx-title { font-size: 1.45rem; }
+  .fx-probs { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .fx-prob { padding: 6px 8px; }
+  .fx-prob b { font-size: 0.92rem; }
+  .fx-prob span { font-size: 0.78rem; }
+}
+</style>
+</head>
+<body>
+<div class="fx" id="fx">
+  <div class="fx-head">
+    <h1 class="fx-title"><span class="fx-code">Coach tool</span>Fix my game</h1>
+    <button type="button" class="fx-btn" id="reset">Reset</button>
+  </div>
+  <p class="fx-sub">Tap what you see going wrong. Get 2-3 rule changes to try in the next game.</p>
+  <div class="fx-body">
+    <div class="fx-pick">
+      <h2 class="fx-step"><i>1</i>What do you see?</h2>
+      <div class="fx-probs" id="probs" role="group" aria-label="What is going wrong"></div>
+      <h2 class="fx-step" style="margin-top:14px"><i>2</i>Which game? <small>optional</small></h2>
+      <div class="fx-games" id="games" role="group" aria-label="Which game you are playing"></div>
+      <p class="fx-gamenote" id="gamenote"></p>
+    </div>
+    <section class="fx-answer" id="answer" aria-live="polite" tabindex="-1" aria-label="Suggested rule changes"></section>
+  <div class="fx-why"><b>Why this works.</b> This is modification-by-adaptation (Hopper, 2011): the coach changes the game, not the players, and the game changes with the score so the leading side takes a harder task, the trailing side earns an aid, and games stay close. Each change is one of the REAR tools (Hopper &amp; Gopalan Srinivasa, in press): Representation keeps the 6v6 feel, Exaggeration makes one tactical problem stand out, Adaptation balances the game, and Rotation mixes opponents and roles. Change one rule at a time, ask the question, and note it in your revision log. Full rules: <a href="https://sites.google.com/view/smashball-to-tripleball/home" target="_blank" rel="noopener">Smashball to Tripleball, Levels and Games</a>.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Game names and huddle questions copied from the site (GAMES).
+  var GAMES = {
+    g1: { code: "G1", name: "Monarch 2v2: Going for 3", page: "G1",
+      q: { Space: "Where is the open space on a 4.5 m wide court when both defenders are back?", Risk: "When you are \"Going for 3\", do you swing hard or place the ball? Why?", Time: "How does a higher first pass help your partner set you?" } },
+    g1b: { code: "G1b", name: "Monarch court: Deep and Short", page: "G1",
+      q: { Space: "Where should the back defender stand to cover both the short tip and the deep roll?", Force: "What changes in your arm swing between a deep roll shot and a hard down-line hit?", Time: "When the ball is set tight to the net, which shot buys you the most time to recover?" } },
+    g2: { code: "G2", name: "Tag Team 2(1) v 2(1)", page: "G2",
+      q: { Space: "After you attack, where is your base?", Time: "How can your partner buy time when the pass is off the net?", Risk: "If you only score on serve, should you serve tough or safe?" } },
+    g3: { code: "G3", name: "3v3 Triples", page: "G3",
+      q: { Force: "On a free ball, how high should the set be so a back-row hitter has time to approach?", Risk: "You lead by 3 and can't tip. Where is the safest place to swing from the back row?", Space: "With every attack coming from behind the 3 m line, where should your defenders stand?" } },
+    g3b: { code: "G3b", name: "Triples court: Line or Angle", page: "G3",
+      q: { Space: "Where is the open space when the blocker takes line?", Time: "When do you commit to a side as the blocker?", Risk: "Hit line, hit angle, or tip? What does the hitter's approach tell you?" } },
+    g4: { code: "G4", name: "Wash 4v4: Bridge to 6v6", page: "G4",
+      q: { Time: "After you dig, how do you buy time for the hitter to get off the net and approach?", Space: "In 4v4, who covers the tip when your blocker is up?", Risk: "In the free-ball rally, do you run a quick attack or a safe high set?" } }
+  };
+  var GAME_ORDER = ["g1", "g1b", "g2", "g3", "g3b", "g4", "own"];
+  var GAME_NOTE = {
+    g1: "2v2 on a half court. Challengers need 3 rallies in a row to become Monarchs.",
+    g1b: "2v2 on the same half court. Short and deep kills score 2. Games to 7.",
+    g2: "Teams of 3 playing 2v2, one player waiting and observing. Games to 7.",
+    g3: "3v3 full court, back-row attacks only, two free balls after each serve rally. Games to 9.",
+    g3b: "G3 set-up. Block points and sideline-channel kills score 2. Games to 9.",
+    g4: "4v4 full court. Win the serve rally and the coach's free ball to score. Games to 3.",
+    own: "General principles. Pick a game to see its own adaptation rules first."
+  };
+  var TOOL = { E: ["E", "E · Exaggeration"], A: ["A", "A · Adaptation"], P: ["R", "R · Representation"], O: ["R", "R · Rotation"] };
+
+  // Suggestion: g = games it is offered for ("*" = any, incl. own), not = games to skip,
+  // src: "table" (game's adaptation table), "rules" (game's rules or REAR design), "from:G1b" (borrowed from another site game), "extra" (general principle, not in that game's rules).
+  // q: [concept, text] or "g1.Space" (a site question).
+  function S(o) { return o; }
+  var PROBS = [
+    { id: "win", label: "One side keeps winning", sub: "Same pair or team, every game", items: [
+      S({ g: ["g1"], src: "table", tool: "A", c: "Space", change: "When the Monarchs turn back two challenger pairs, they defend the full 9 m depth.", why: "Three more metres of deep court give the challengers open space, so the Monarchs have to read and move, not just stand.", q: "g1.Space" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Risk", change: "If the Monarchs turn back four pairs in a row, challengers only need 2 rallies in a row to take the court.", why: "A shorter target gives every challenger pair a real chance, so they attack instead of waiting for errors.", q: "g1.Risk" }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Space", change: "A pair that leads by 3 loses its 2-point short zone.", why: "The leader now has to beat the back defender deep or hard, while the trailing pair keeps every target.", q: "g1b.Force" }),
+      S({ g: ["g1b", "g3"], src: "table", tool: "A", c: "Risk", change: "The winner starts the next game 0-2 down.", why: "Like a tennis scoring handicap, a two-point head start keeps the next game close without changing the court.", q: ["Risk", "You start 0-2 down. Do you take more risk early, or trust your usual game?"] }),
+      S({ g: ["g1b", "g3"], src: "rules", tool: "O", c: "Risk", change: "Winners move up one court, losers move down one court and play a new opponent.", why: "Winning earns a stronger opponent, so the best side keeps meeting a real challenge.", q: ["Risk", "Against a stronger team, which shot is worth the risk?"] }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Risk", change: "The team that wins a game scores only on points it serves in the next game.", why: "The winners must win rallies on their own serve to score, which gives the other team time to catch up.", q: "g2.Risk" }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Force", change: "A team that wins two games in a row must take off from behind the 3 m line on every attack.", why: "A back-row attack needs a higher set and gives the defence more time, which evens the game on the same court.", q: ["Force", "Attacking from behind the 3 m line, how do you still send the ball down into the court?"] }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Risk", change: "A team that leads by 3 may not tip. It must swing.", why: "Taking away the safe option raises the leader's risk, so errors creep in and the score tightens.", q: "g3.Risk" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve, and its blocker takes that side all rally.", why: "The opponent now knows where the open space is, so the leader has to defend a hole it cannot hide.", q: "g3b.Space" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "After a game is won: next game, the opponent's sideline channel widens to 2 m (G3b table).", why: "A wider 2-point channel changes the target space for the next game, so the winner does not start with the same edge.", q: "g3b.Risk" }),
+      S({ g: ["g3b"], src: "rules", tool: "O", c: "Risk", change: "Games to 9, then rotate so every team plays a different team.", why: "New opponents stop one team from farming the same weaker side.", q: ["Risk", "Against a new team, what do you look for in the first few rallies?"] }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Force", change: "A team that wins two washes in a row gets its next coach ball as a hard down-ball, not a free ball.", why: "A hard down-ball is much harder to turn into an attack, so the leader has to earn the little point.", q: "g4.Time" }),
+      S({ g: ["g4"], src: "table", tool: "O", c: "Space", change: "A team that stays on court three times rotates off and observes, even if it wins.", why: "The strong team watches and fills in the GPAI form while the others get court time against a fresh opponent.", q: "g4.Space" }),
+      S({ g: "*", not: ["g1", "g3", "g1b", "g3b", "g4"], src: "extra", tool: "A", c: "Risk", change: "A team that leads by 3 loses its safest option: no tips, or no bonus zone if the game has one.", why: "The leading side takes on a harder task while the trailing side keeps every option, so the game stays close (Hopper, 2011).", q: ["Risk", "You can't play it safe any more. Where is the best place to swing?"] }),
+      S({ g: "*", src: "extra", tool: "O", c: "Space", change: "Re-mix the sides: after each game, swap one player between the winning and the losing side.", why: "Strong players spread across the group, and everyone plays with and against different people.", q: ["Space", "With a new teammate, who covers which part of the court?"] })
+    ]},
+    { id: "gap", label: "Scores are lopsided", sub: "Games end 7-1 or 9-2", items: [
+      S({ g: ["g1"], src: "table", tool: "A", c: "Time", change: "Challengers who lose twice in a row may catch-and-set once on contact 2 in their next attempt.", why: "A caught set gives the hitter a hittable ball, so a struggling pair can still finish with an attack.", q: "g1.Time" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Risk", change: "If the Monarchs turn back four pairs in a row, challengers only need 2 rallies in a row to take the court.", why: "A shorter target makes taking the court possible again, so the queue keeps moving.", q: "g1.Risk" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Space", change: "When the Monarchs turn back two challenger pairs, they defend the full 9 m depth.", why: "More court for the Monarchs to cover means more open space for the challengers to attack.", q: "g1.Space" }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Time", change: "A pair that trails by 3 serves from 3 m inside the end line.", why: "A shorter serve gives the receivers less time to read it, which helps the trailing pair win points on serve.", q: ["Time", "Serving from closer, where do you aim to give the receivers the least time?"] }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Space", change: "A pair that leads by 3 loses its 2-point short zone.", why: "The leader scores more slowly while the trailing pair keeps every 2-point target.", q: "g1b.Space" }),
+      S({ g: ["g1b", "g3"], src: "table", tool: "A", c: "Risk", change: "The winner starts the next game 0-2 down.", why: "Like a tennis scoring handicap, a two-point head start keeps the next game close.", q: ["Risk", "You start 0-2 down. Do you take more risk early, or trust your usual game?"] }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Time", change: "A team that loses two games in a row may catch its first serve-receive pass of each rally and toss it to the setter.", why: "A clean first ball means a real set and attack, so the trailing team gets back into rallies.", q: "g2.Time" }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Risk", change: "The team that wins a game scores only on points it serves in the next game.", why: "Points come more slowly for the winner, so the next game stays close.", q: "g2.Risk" }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Force", change: "A team that wins two games in a row must take off from behind the 3 m line on every attack.", why: "Back-row attacks are easier to dig, which slows the winning team down.", q: ["Force", "Attacking from behind the 3 m line, how do you still send the ball down into the court?"] }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Space", change: "A team that trails by 3 may attack from in front of the 3 m line once per triple.", why: "One front-court attack gives a steeper angle into open court, a real chance to score.", q: ["Space", "When you get your one front-court attack, where is the open space?"] }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Time", change: "A team that trails by 5 gets one catch-and-set per triple.", why: "Catching the second ball buys time for a good set when the pass is off, so the trailing team can attack again.", q: "g3.Force" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Time", change: "A team that trails by 3 serves from 2 m inside the end line.", why: "A shorter serve gives the receivers less time, which helps the trailing team win points on serve.", q: ["Time", "Serving from closer, where do you aim to give the receivers the least time?"] }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve, and keeps it all rally.", why: "The trailing team knows where the open space is and can attack it.", q: "g3b.Space" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "After a game is won: next game, the opponent's sideline channel widens to 2 m (G3b table).", why: "Changing the 2-point target for the next game stops the winner starting with the same edge.", q: "g3b.Risk" }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Time", change: "A team that loses three washes in a row gets its next coach ball as a high free ball to its setter's hands.", why: "An easy ball to the setter means a real attack, so the trailing team can finally win the little point.", q: "g4.Risk" }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Force", change: "A team that wins two washes in a row gets its next coach ball as a hard down-ball, not a free ball.", why: "The leader has to dig a hard ball before it can attack, so points come more slowly.", q: "g4.Time" }),
+      S({ g: ["g4"], src: "table", tool: "O", c: "Space", change: "A team that stays on court three times rotates off and observes, even if it wins.", why: "Blowouts can't run on, and the waiting teams get a game against a fresh opponent.", q: "g4.Space" }),
+      S({ g: "*", not: ["g1", "g4"], src: "extra", tool: "A", c: "Time", change: "A team that trails by 3 earns one catch-and-set per rally on contact 2.", why: "Catch-and-set is the aid that comes back for a trailing team (the bounce aid is dropped for this team); it buys time for a good set.", q: ["Time", "When the pass is off the net, how do you buy time for a good set?"] }),
+      S({ g: "*", not: ["g1", "g4"], src: "extra", tool: "A", c: "Space", change: "A team that leads by 3 loses its bonus zone or its tip, so it has fewer ways to score.", why: "The leading side takes a harder task, the gap closes, and both teams keep playing to win (Hopper, 2011).", q: ["Space", "If your easy target is gone, where is the next best open space?"] }),
+      S({ g: "*", not: ["g1", "g4"], src: "extra", tool: "A", c: "Risk", change: "The winner starts the next game 0-2 down.", why: "A small head start for the other side, like a tennis handicap, keeps the next game close.", q: ["Risk", "You start 0-2 down. Do you take more risk early, or trust your usual game?"] })
+    ]},
+    { id: "serve", label: "Rallies end on the serve", sub: "Aces or missed serves", items: [
+      S({ g: ["g4"], src: "rules", tool: "E", c: "Time", change: "Keep big point, little point: an ace only wins the serve rally. The team must also win the coach's free ball to score.", why: "A serve alone can never win a point, so teams still have to attack in transition.", q: "g4.Time" }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Time", change: "A team that loses three washes in a row gets its next coach ball as a high free ball to its setter's hands.", why: "A team that keeps getting aced still gets a clean ball to build an attack.", q: "g4.Risk" }),
+      S({ g: ["g3", "g3b"], src: "rules", tool: "P", c: "Time", change: "Keep the triple: after each serve rally, the feeder tosses a free ball to the team that lost it, then one to the other team.", why: "The serve decides only one ball in three, so every triple still has full pass, set and attack play.", q: ["Time", "On the free ball, how high should the pass be so your setter is not rushed?"] }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Risk", change: "A team that trails by 3 serves from 2 m inside the end line.", why: "A shorter serve lands in more often, so a team that keeps missing gets its rallies started.", q: ["Risk", "Serve tough or serve safe? What does the score tell you?"] }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Time", change: "A team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.", why: "A caught first ball turns an ace into a real set and attack.", q: "g2.Time" }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Risk", change: "The team that wins a game scores only on points it serves in the next game.", why: "When serving is the only way to score, servers have to weigh a tough serve against a miss.", q: "g2.Risk" }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Risk", change: "A pair that trails by 3 serves from 3 m inside the end line.", why: "A shorter serve lands in more often, so a pair that keeps missing gets its rallies started.", q: ["Risk", "Serve tough or serve safe? What does the score tell you?"] }),
+      S({ g: "*", not: ["g2", "g4"], src: "from:G2", tool: "A", c: "Time", change: "A pair or team that is aced twice in a row may catch its next serve-receive pass and toss it to the setter.", why: "The receivers still get to set and attack, so the rally the game is built on actually happens.", q: ["Time", "How does a higher first pass help your setter?"], qg: { g1: "g1.Time" } }),
+      S({ g: "*", not: ["g1b", "g3b", "g3", "g4"], src: "extra", tool: "A", c: "Risk", change: "A player who misses two serves in a row may serve from 3 m inside the end line (the G1b trailing aid).", why: "A closer serve lands more often, so the game is played, not just restarted.", q: ["Risk", "Do you serve tough or safe when a miss costs your team the point?"] }),
+      S({ g: "*", not: ["g3", "g3b", "g4"], src: "extra", tool: "P", c: "Time", change: "After an ace or a missed serve, toss one unscored free ball to the receivers before the next serve.", why: "Every turn still includes a pass, set and attack, the 6v6 sequence the game is meant to represent.", q: ["Time", "On a free ball, how high should the pass be so your setter is not rushed?"] })
+    ]},
+    { id: "noattack", label: "Nobody attacks", sub: "They just bump it over", items: [
+      S({ g: ["g1"], src: "rules", tool: "E", c: "Risk", change: "Hold the G1 rule: a rally only counts if it ends with a third-contact attack (smash or tip). No overpasses on contact 1 or 2.", why: "When a bump over cannot win, players have to build pass, set and attack.", q: "g1.Risk" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Time", change: "Challengers who lose twice in a row may catch-and-set once on contact 2 in their next attempt.", why: "A caught set gives the hitter a ball they can attack, so attacking feels possible.", q: "g1.Time" }),
+      S({ g: ["g1b"], src: "rules", tool: "E", c: "Space", change: "Remind them of the scoring: a tip or roll into the short zone, or a kill into the deep zone, scores 2.", why: "A placed tip is worth more than a bump over, so even a soft third contact becomes an attack.", q: "g1b.Force" }),
+      S({ g: ["g1b", "g2"], src: "rules", tool: "E", c: "Risk", change: "Hold the rule: three contacts, and the rally ends with an attack or an error. Call a bump over on contact 3 a lost rally.", why: "When a free ball over loses the rally, the third contact has to be an attack.", q: ["Risk", "If the set is poor, what is your safest attack: a tip, a roll shot or a swing?"], qg: { g2: "g2.Time" } }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Time", change: "A team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.", why: "A clean first ball gives the setter time to set a hittable ball.", q: "g2.Time" }),
+      S({ g: ["g3", "g3b"], src: "rules", tool: "E", c: "Time", change: "Keep the free balls coming: two after every serve rally, every ball worth 1 point. Tips count as attacks if they take off from behind the 3 m line.", why: "Free balls are the easiest balls to attack, so the game multiplies transition attacks.", q: "g3.Force" }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Time", change: "A team that trails by 5 gets one catch-and-set per triple.", why: "A caught set buys time for a high set, so a back-row hitter can approach.", q: "g3.Force" }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Space", change: "A team that trails by 3 may attack from in front of the 3 m line once per triple.", why: "An attack close to the net is easier to land, which gets hesitant hitters swinging.", q: ["Space", "When you get your one front-court attack, where is the open space?"] }),
+      S({ g: ["g3b"], src: "rules", tool: "E", c: "Space", change: "A kill into the 1.5 m sideline channel scores 2.", why: "A clear target makes attacking worth more than keeping the ball alive.", q: "g3b.Risk" }),
+      S({ g: ["g4"], src: "extra", tool: "E", c: "Risk", change: "Little-point rule: the coach's free ball can only be won with a third-contact attack.", why: "The free ball is the easiest ball to attack, so every wash becomes a transition attack.", q: "g4.Risk" }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Time", change: "A team that loses three washes in a row gets its next coach ball as a high free ball to its setter's hands.", why: "A perfect ball to the setter makes the attack the obvious choice.", q: ["Time", "With a perfect pass, how much time does your hitter have to approach?"] }),
+      S({ g: "*", not: ["g1", "g1b", "g2", "g3", "g3b", "g4"], src: "from:G1", tool: "E", c: "Risk", change: "A rally only counts if it ends with a third-contact attack (smash or tip). No overpasses on contact 1 or 2.", why: "When a bump over cannot win, players have to build pass, set and attack.", q: ["Risk", "If the set is poor, what is your safest attack: a tip, a roll shot or a swing?"] }),
+      S({ g: "*", not: ["g1", "g3", "g4"], src: "extra", tool: "A", c: "Time", change: "A team that trails by 3 earns one catch-and-set per rally on contact 2.", why: "A caught set gives the hitter a ball worth attacking, without bringing back the bounce.", q: ["Time", "When the pass is off the net, how do you buy time for a good set?"] }),
+      S({ g: "*", not: ["g1b", "g3", "g3b", "g4"], src: "from:G1b", tool: "E", c: "Space", change: "Add G1b scoring: a tip or roll in front of the 3 m line, or a kill in the last 3 m, scores 2.", why: "A placed tip or roll becomes worth more than a bump over.", q: ["Space", "Where is the open space for a tip when both defenders are back?"] })
+    ]},
+    { id: "long", label: "Rallies go on, nobody scores", sub: "Safe balls back and forth, no kills", note: "Long rallies with real attacks and digs are good defending. These fixes are for rallies kept alive with safe balls.", items: [
+      S({ g: ["g1"], src: "rules", tool: "E", c: "Risk", change: "Hold the G1 rule: a rally only counts if it ends with a third-contact attack (smash or tip).", why: "Safe balls over stop counting, so players have to take the attack.", q: "g1.Risk" }),
+      S({ g: ["g1"], src: "from:G1b", tool: "E", c: "Space", change: "Play G1b scoring on the same court: kills that land short (in front of the 3 m line) or deep (last 3 m) score 2.", why: "Bonus zones reward placing the ball into front and back space instead of keeping it alive.", q: "g1b.Space" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Space", change: "When the Monarchs turn back two pairs, open the full 9 m depth (as the table says). Check the cones are moved.", why: "A deeper court is harder to defend, so well-placed attacks start to score.", q: "g1.Space" }),
+      S({ g: ["g1b"], src: "rules", tool: "E", c: "Space", change: "Make the 2-point zones obvious: a cone on each sideline 3 m in from the end line, and the 3 m line for the short zone.", why: "Players aim at targets they can see, so they go for the short and deep zones instead of the middle.", q: "g1b.Space" }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Risk", change: "A team that leads by 3 may not tip. It must swing.", why: "Swinging ends rallies one way or the other, and the trailing team gets chances to score.", q: "g3.Risk" }),
+      S({ g: ["g3"], src: "from:G3b", tool: "E", c: "Space", change: "Play G3b scoring on the same court: a block point or a kill in the 1.5 m sideline channel scores 2.", why: "A 2-point target gives hitters a reason to aim instead of keeping the ball in play.", q: "g3b.Risk" }),
+      S({ g: ["g3b"], src: "rules", tool: "E", c: "Space", change: "Mark the sideline channels clearly (cones at the net and end line, 1.5 m in). Kills there score 2.", why: "A visible target pulls attacks toward the lines, where they are hard to dig.", q: "g3b.Risk" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve, and keeps it all rally.", why: "The other team knows where the hole is, so its attacks start to finish rallies.", q: "g3b.Space" }),
+      S({ g: ["g4"], src: "extra", tool: "E", c: "Risk", change: "Little-point rule: the coach's free ball can only be won with a third-contact attack.", why: "The easiest ball of the game has to be attacked, so the rally has to end.", q: "g4.Risk" }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Force", change: "A team that wins two washes in a row gets its next coach ball as a hard down-ball, not a free ball.", why: "A hard ball tests the leader's defence and makes the game less predictable.", q: "g4.Time" }),
+      S({ g: "*", not: ["g1", "g3", "g1b", "g3b", "g4"], src: "extra", tool: "E", c: "Space", change: "Add 2-point zones: a kill in the short zone, the deep zone, or a 1.5 m sideline channel scores 2.", why: "Bonus zones reward attacking space instead of keeping the ball alive (as in G1b and G3b).", q: ["Space", "Where is the open space when both defenders stay back?"] }),
+      S({ g: "*", not: ["g1", "g3", "g4"], src: "from:G3", tool: "A", c: "Risk", change: "A team that leads by 3 may not tip. It must swing.", why: "The leader has to take risks, so rallies end and the score tightens.", q: ["Risk", "You lead by 3 and can't tip. Where is the safest place to swing?"] }),
+      S({ g: "*", not: ["g1", "g1b", "g2", "g3", "g3b", "g4"], src: "from:G1", tool: "E", c: "Risk", change: "A rally only counts if it ends with a third-contact attack.", why: "Safe balls over stop counting, so players have to take the attack.", q: ["Risk", "If the set is poor, what is your safest attack: a tip, a roll shot or a swing?"] }),
+      S({ g: ["g2"], src: "rules", tool: "E", c: "Risk", change: "Hold the rule: three contacts, and the rally ends with an attack or an error. A free ball over on contact 3 is a lost rally.", why: "Safe balls over stop counting, so players have to take the attack.", q: "g2.Time" })
+    ]},
+    { id: "base", label: "Players stand still", sub: "No recovery to base after the ball", items: [
+      S({ g: ["g2"], src: "rules", tool: "E", c: "Space", change: "The waiting player watches one teammate's off-the-ball movement and gives one piece of GPAI feedback at the tag, such as \"Base!\" or \"Support your hitter!\"", why: "A teammate is watching for base, so players think about where they go after they play the ball.", q: "g2.Space" }),
+      S({ g: ["g3", "g3b"], src: "rules", tool: "E", c: "Space", change: "Hold back-row attacks only: every attack takes off from behind the 3 m line, so three players must defend all 9 m.", why: "Deep attacks into a big court punish anyone who stays at the net or stands still.", q: "g3.Space" }),
+      S({ g: ["g3", "g3b"], src: "rules", tool: "E", c: "Time", change: "Feeder: toss each free ball the moment the rally before it ends.", why: "The next ball arrives before players can admire their shot, so they have to recover first.", q: ["Time", "After you attack, how fast do you need to be back in base?"] }),
+      S({ g: ["g4"], src: "rules", tool: "E", c: "Time", change: "Coach: toss the little-point free ball immediately after the serve rally ends.", why: "Players have no time to stand and watch, so they learn to get back to base and support in transition.", q: "g4.Time" }),
+      S({ g: ["g4"], src: "rules", tool: "O", c: "Space", change: "The waiting team observes with the GPAI form (Base and Support columns), then swaps in.", why: "Players look for base while watching, then try to show it when they swap in.", q: "g4.Space" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Space", change: "When the Monarchs turn back two pairs, they defend the full 9 m depth.", why: "A deeper court is impossible to cover from a standing start, so base position starts to matter.", q: "g1.Space" }),
+      S({ g: ["g1b"], src: "rules", tool: "E", c: "Space", change: "Short and deep kills score 2, so the back defender must cover both.", why: "A defender who stands still loses 2 points at a time, which makes base position worth thinking about.", q: "g1b.Space" }),
+      S({ g: "*", not: ["g3", "g3b", "g4"], src: "extra", tool: "E", c: "Time", change: "Feed an unscored free ball to the side that just attacked the moment each rally ends (as in G3 and G4).", why: "A second ball straight away punishes standing still and rewards getting back to base.", q: ["Space", "After you attack, where is your base?"], qg: { g2: "g2.Space" } }),
+      S({ g: "*", not: ["g2", "g4"], src: "from:G2", tool: "O", c: "Space", change: "Waiting players each watch one player and call \"Base!\" or \"Support!\" feedback after 2 rally points.", why: "Rotating players into an observer role makes base and support something everyone looks for.", q: ["Space", "Where is your base after you pass? After you attack?"] })
+    ]},
+    { id: "hog", label: "One player takes every ball", sub: "Teammates stand and watch", items: [
+      S({ g: ["g3", "g3b", "g4", "own"], src: "extra", tool: "E", c: "Space", change: "Three different players must touch the ball before it goes over.", why: "The rule forces the team to share contacts and space, which is how 6v6 works.", q: ["Space", "Whose ball is it when it lands between two players?"], qg: { g3: "g3.Space", g4: "g4.Space" } }),
+      S({ g: ["g3", "g3b", "g4", "own"], src: "extra", tool: "P", c: "Space", change: "Give each player a lane for the first ball (left, middle, right) and make them call \"Mine!\" early.", why: "Clear lanes keep the 6v6 idea of each player owning space, so others can't be crowded out.", q: ["Space", "Where is your lane, and when do you call for the ball?"] }),
+      S({ g: ["g3", "g3b"], src: "rules", tool: "O", c: "Space", change: "Rotate clockwise each time your team wins back the serve.", why: "Rotating moves the dominant player to a new spot, so others get the first and third contacts.", q: ["Space", "In your new spot, which space is yours to cover?"] }),
+      S({ g: ["g4"], src: "rules", tool: "O", c: "Space", change: "Teams rotate positions each point they score.", why: "Rotating moves the dominant player to a new spot, so others get the first and third contacts.", q: ["Space", "In your new spot, which space is yours to cover?"] }),
+      S({ g: ["g1", "g1b", "g2"], src: "extra", tool: "E", c: "Space", change: "Split serve receive: each receiver owns one half of the 4.5 m court. A ball in your partner's half is theirs.", why: "Clear halves make both players read and move, and stop one player passing everything.", q: ["Space", "Where is the seam between you and your partner, and who takes it?"] }),
+      S({ g: ["g1", "g1b", "g2"], src: "extra", tool: "O", c: "Time", change: "Swap roles: for the next 5 serves, the server aims at the player who has been setting.", why: "The other player now passes and attacks, so both players get every contact.", q: ["Time", "How does a higher first pass help your partner set you?"], qg: { g1: "g1.Time" } }),
+      S({ g: ["g2"], src: "rules", tool: "O", c: "Space", change: "Keep the tag rotation: Team A rotates its waiting player in every 2 points, Team B every 3 points.", why: "Pairings keep changing, so no single player can run the rally for long.", q: "g2.Space" })
+    ]},
+    { id: "quit", label: "The weaker team gives up", sub: "Heads drop, effort drops", items: [
+      S({ g: ["g1"], src: "table", tool: "A", c: "Time", change: "Challengers who lose twice in a row may catch-and-set once on contact 2 in their next attempt.", why: "A caught set gives a struggling pair a ball they can attack, so they have a real chance.", q: "g1.Time" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Risk", change: "If the Monarchs turn back four pairs in a row, challengers only need 2 rallies in a row to take the court.", why: "Becoming Monarch feels reachable again, so waiting pairs stay switched on.", q: "g1.Risk" }),
+      S({ g: ["g1"], src: "rules", tool: "O", c: "Space", change: "Keep the queue moving: losing challengers go to the back, every pair plays every pair, and the team scores a point each time a pair becomes Monarch.", why: "Short turns and a shared team score mean no pair is stuck losing to the same opponent.", q: ["Space", "While you wait, where would you serve to make the Monarchs move?"] }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Time", change: "A pair that trails by 3 serves from 3 m inside the end line.", why: "A shorter serve is harder to receive, so the trailing pair wins points back.", q: ["Time", "Serving from closer, where do you aim to give the receivers the least time?"] }),
+      S({ g: ["g1b", "g3"], src: "rules", tool: "O", c: "Risk", change: "Winners move up one court, losers move down one court and play a new opponent.", why: "A losing pair soon meets a pair it can compete with, which is where players learn most (Rhoades & Hopper, 2020).", q: ["Risk", "Against a closer opponent, which shot is worth the risk?"] }),
+      S({ g: ["g1b", "g3"], src: "table", tool: "A", c: "Risk", change: "The winner starts the next game 0-2 down.", why: "The next game starts closer, so the weaker side has a reason to keep trying.", q: ["Risk", "You start 2 points up. Do you play safe or keep attacking?"] }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Time", change: "A team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.", why: "An easier first ball gives the team a real set and attack, and a way back into the game.", q: "g2.Time" }),
+      S({ g: ["g2"], src: "table", tool: "A", c: "Risk", change: "The team that wins a game scores only on points it serves in the next game.", why: "The winner scores more slowly, so the next game is close.", q: "g2.Risk" }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Time", change: "A team that trails by 5 gets one catch-and-set per triple.", why: "The aid arrives when a team is far behind, so it never feels out of the game.", q: "g3.Force" }),
+      S({ g: ["g3"], src: "table", tool: "A", c: "Space", change: "A team that trails by 3 may attack from in front of the 3 m line once per triple.", why: "One easier attack per triple gives the trailing team a real chance to score.", q: ["Space", "When you get your one front-court attack, where is the open space?"] }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Time", change: "A team that trails by 3 serves from 2 m inside the end line.", why: "A shorter serve is harder to receive, so the trailing team wins points back.", q: ["Time", "Serving from closer, where do you aim to give the receivers the least time?"] }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve.", why: "The trailing team knows where the open space is, so its attacks start to score.", q: "g3b.Space" }),
+      S({ g: ["g3b"], src: "rules", tool: "O", c: "Risk", change: "Games to 9, then rotate so every team plays a different team.", why: "No team is stuck losing to the same opponent for long.", q: ["Risk", "Against a new team, what do you look for in the first few rallies?"] }),
+      S({ g: ["g4"], src: "table", tool: "A", c: "Time", change: "A team that loses three washes in a row gets its next coach ball as a high free ball to its setter's hands.", why: "An easy ball gives the losing team a clean attack and a point it can win.", q: "g4.Risk" }),
+      S({ g: ["g4"], src: "table", tool: "O", c: "Space", change: "A team that stays on court three times rotates off and observes, even if it wins.", why: "The waiting and losing teams get court time against a fresh opponent.", q: "g4.Space" }),
+      S({ g: "*", not: ["g1", "g4"], src: "extra", tool: "A", c: "Time", change: "A team that trails by 3 earns one catch-and-set per rally on contact 2.", why: "The aid is earned by trailing and taken away as they catch up, so the game stays close (Hopper, 2011).", q: ["Time", "When the pass is off the net, how do you buy time for a good set?"] }),
+      S({ g: "*", src: "extra", tool: "O", c: "Risk", change: "Rotate opponents so every side meets a team it can beat.", why: "Players learn most from opponents they can actually compete with (Rhoades & Hopper, 2020).", q: ["Risk", "Against a closer opponent, which shot is worth the risk?"] })
+    ]},
+    { id: "spot", label: "Attacks always go to one spot", sub: "Same zone every time", items: [
+      S({ g: ["g1b"], src: "rules", tool: "E", c: "Space", change: "Point to the scoring: short-zone kills (in front of the 3 m line) and deep-zone kills (last 3 m) score 2.", why: "Two different targets reward changing between the tip and the deep roll or hit.", q: "g1b.Force" }),
+      S({ g: ["g1b"], src: "table", tool: "A", c: "Space", change: "A pair that leads by 3 loses its 2-point short zone.", why: "The leader has to find the deep zone instead, so it can't keep tipping to the same spot.", q: "g1b.Space" }),
+      S({ g: ["g3b"], src: "rules", tool: "E", c: "Space", change: "Point to the scoring: a kill in the 1.5 m sideline channel scores 2.", why: "Line and cross-court angle become a real choice, not one habit.", q: "g3b.Risk" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve, and keeps it all rally.", why: "Hitters on both sides must read the block and attack the side it leaves open.", q: "g3b.Space" }),
+      S({ g: ["g1", "g2"], src: "from:G1b", tool: "E", c: "Space", change: "Play G1b scoring on the same court: kills that land short (in front of the 3 m line) or deep (last 3 m) score 2.", why: "Front and back space become targets, so hitters have to choose.", q: "g1b.Space" }),
+      S({ g: ["g1"], src: "table", tool: "A", c: "Space", change: "When the Monarchs turn back two pairs, they defend the full 9 m depth.", why: "A deeper court opens the deep corners as a new target.", q: "g1.Space" }),
+      S({ g: ["g3"], src: "from:G3b", tool: "E", c: "Space", change: "Play G3b scoring on the same court: a kill in the 1.5 m sideline channel or a block point scores 2.", why: "Line versus angle becomes the decision, so hitters stop aiming at one spot.", q: "g3b.Risk" }),
+      S({ g: ["g4"], src: "extra", tool: "E", c: "Space", change: "Coach calls a target zone (short, deep, line or angle) before tossing the free ball. The little point only counts if the kill lands there.", why: "A changing target makes hitters look before they swing.", q: ["Space", "Where is the open space when the coach calls \"deep\"?"] }),
+      S({ g: "*", not: ["g1b", "g3b", "g1", "g2", "g3", "g4"], src: "extra", tool: "E", c: "Space", change: "Add 2-point zones: short (in front of the 3 m line), deep (last 3 m) or a 1.5 m sideline channel.", why: "Several targets reward changing the attack (as in G1b and G3b).", q: ["Space", "Where is the open space when both defenders stay back?"] }),
+      S({ g: "*", not: ["g1", "g1b", "g4"], src: "extra", tool: "A", c: "Space", change: "A team that leads by 3 can't score a bonus in its favourite zone.", why: "The leader has to find new space, as in G1b where the leader loses its short zone.", q: ["Space", "If your favourite spot is taken away, where is the next open space?"] }),
+      S({ g: "*", not: ["g1b", "g3b"], src: "extra", tool: "P", c: "Risk", change: "Each hitter must show one surprise per game: a tip, a roll shot or a line hit instead of their usual shot.", why: "Surprise is one of the four risk choices, and in 6v6 the defence reads a hitter who never changes.", q: ["Risk", "When is a surprise worth more than your best shot?"] })
+    ]},
+    { id: "block", label: "The block never moves", sub: "Blocker stays put or never jumps", items: [
+      S({ g: ["g3b"], src: "rules", tool: "E", c: "Space", change: "Point to the scoring: a point won by a block scores 2.", why: "A block is worth double, so moving and jumping to block becomes worth it.", q: "g3b.Time" }),
+      S({ g: ["g3b"], src: "rules", tool: "E", c: "Space", change: "A kill into the 1.5 m sideline channel scores 2, so the blocker has to choose line or angle.", why: "A blocker who stands still gives away 2-point kills.", q: "g3b.Space" }),
+      S({ g: ["g3b"], src: "table", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve, and the blocker takes that side all rally.", why: "The blocker has to move to the called side every rally.", q: "g3b.Risk" }),
+      S({ g: ["g3"], src: "from:G3b", tool: "E", c: "Space", change: "Play G3b scoring on the same court: a block point or a kill in the 1.5 m sideline channel scores 2.", why: "Blocking becomes worth double, and the blocker must take line or angle.", q: "g3b.Time" }),
+      S({ g: ["g4"], src: "rules", tool: "O", c: "Space", change: "Teams rotate positions each point they score, so every player has turns at the net.", why: "Each player meets the blocking problem, not only the tallest one.", q: "g4.Space" }),
+      S({ g: "*", not: ["g3b"], src: "extra", tool: "P", c: "Time", change: "The blocker calls \"line\" or \"angle\" after reading the set, before the hitter jumps.", why: "Calling it out loud forces a read and a move, the same read-block-dig problem as 6v6.", q: ["Time", "When do you commit to a side as the blocker?"], qg: { g4: "g4.Space" } }),
+      S({ g: "*", not: ["g3", "g3b", "g4", "g1"], src: "from:G3b", tool: "E", c: "Space", change: "A point won by a block scores 2.", why: "A block worth double makes moving to block worth the effort.", q: ["Space", "Where is the open space when the blocker takes line?"] }),
+      S({ g: ["g1", "g1b", "g2"], src: "extra", tool: "P", c: "Space", change: "On every opponent attack, one defender blocks and the other defends the space the block leaves.", why: "It keeps the 6v6 read-block-dig problem inside a 2v2 game.", q: ["Space", "Where is the open space when the blocker takes line?"] }),
+      S({ g: "*", not: ["g1", "g3b", "g4"], src: "from:G3b", tool: "A", c: "Space", change: "A team that leads by 3 announces its block (line or angle) before each serve.", why: "The leader's blocker must move to the called side every rally.", q: ["Risk", "Hit line, hit angle, or tip? What does the hitter's approach tell you?"] })
+    ]}
+  ];
+
+  var state = { prob: null, game: "own" };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+
+  function applies(it, g) {
+    if (it.not && it.not.indexOf(g) >= 0) return false;
+    if (it.g === "*") return true;
+    return it.g.indexOf(g) >= 0;
+  }
+  // Rules from the chosen game come first; borrowed and general ones fill up. Authored order is the priority inside each group.
+  function rank(it) { return (it.src === "table" || it.src === "rules") ? 0 : 1; }
+  function pick(p, g) {
+    var list = p.items.filter(function (it) { return applies(it, g); });
+    // keep authored order within each source group: game tables and rules first, borrowed and general after
+    list = list.map(function (it, i) { return [it, i]; }).sort(function (a, b) { return (rank(a[0]) - rank(b[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+    return list.slice(0, 3);
+  }
+  function question(it, g) {
+    var q = (it.qg && it.qg[g]) || it.q;
+    if (typeof q === "string") {
+      var parts = q.split("."), gm = GAMES[parts[0]];
+      return { c: parts[1], t: gm.q[parts[1]], from: gm.code };
+    }
+    return { c: q[0], t: q[1], from: null };
+  }
+  function srcLabel(it, g) {
+    var code = g === "own" ? "" : GAMES[g].code;
+    if (it.src === "table") return { t: "From the " + code + " adaptation table", x: false };
+    if (it.src === "rules") return { t: "From the " + code + " rules", x: false };
+    if (it.src.indexOf("from:") === 0) return g === "own" ? { t: "Used in " + it.src.slice(5), x: false } : { t: "Borrowed from " + it.src.slice(5) + " (extra rule)", x: true };
+    return { t: g === "own" ? "General principle" : "Extra rule, not in " + code, x: true };
+  }
+
+  function renderPicker() {
+    $("probs").innerHTML = PROBS.map(function (p) {
+      return '<button type="button" class="fx-prob" data-p="' + p.id + '" aria-pressed="' + (state.prob === p.id) + '"><b>' + esc(p.label) + "</b><span>" + esc(p.sub) + "</span></button>";
+    }).join("");
+    $("games").innerHTML = GAME_ORDER.map(function (g) {
+      var lbl = g === "own" ? "Any / my own game" : "<b>" + GAMES[g].code + "</b>";
+      var aria = g === "own" ? "Any game or my own game" : GAMES[g].code + " " + GAMES[g].name;
+      return '<button type="button" class="fx-chip" data-g="' + g + '" aria-pressed="' + (state.game === g) + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' + lbl + "</button>";
+    }).join("");
+    $("gamenote").textContent = (state.game === "own" ? "" : GAMES[state.game].code + " " + GAMES[state.game].name + ": ") + GAME_NOTE[state.game];
+  }
+
+  function renderAnswer() {
+    var a = $("answer");
+    if (!state.prob) {
+      a.innerHTML = '<div class="fx-empty"><b>Pick what you see</b>Choose a problem on the left (or above on a phone). Add your game for its own adaptation rules.</div>';
+      return;
+    }
+    var p = PROBS.filter(function (x) { return x.id === state.prob; })[0];
+    var g = state.game;
+    var items = pick(p, g);
+    var head = '<div class="fx-ahead"><h3>' + esc(p.label) + (g === "own" ? "" : " in " + GAMES[g].code) + "</h3><p>" +
+      esc(p.note || (g === "own" ? "General fixes. Pick your game for its real adaptation rules." : "Try the first change in your next game. Keep the others in your pocket.")) + "</p></div>";
+    var note = "";
+    var cards = items.map(function (it, i) {
+      var t = TOOL[it.tool], s = srcLabel(it, g), q = question(it, g);
+      return '<article class="fx-card"><span class="fx-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="fx-tags"><span class="fx-tag ' + t[0] + '">' + t[1] + '</span><span class="fx-tag T">Tactics: ' + it.c.toLowerCase() + '</span><span class="fx-src' + (s.x ? " x" : "") + '">' + esc(s.t) + "</span></div>" +
+        '<p class="fx-change">' + esc(it.change) + "</p>" +
+        '<p class="fx-reason"><b>Why it works:</b> ' + esc(it.why) + "</p>" +
+        '<p class="fx-q"><span>Ask in the huddle · ' + q.c + (q.from ? " · " + q.from + " question" : "") + "</span>" + esc(q.t) + "</p></article>";
+    }).join("");
+    var foot = items.some(function (it) { return it.src !== "table" && it.src !== "rules"; }) && g !== "own" ?
+      '<p class="fx-note">Extra and borrowed rules are not part of ' + GAMES[g].code + "'s table. Try one at a time and note it in your revision log.</p>" : "";
+    a.innerHTML = head + note + cards + foot;
+  }
+
+  function scrollToAnswer() {
+    var a = $("answer");
+    if (window.innerWidth <= 680) {
+      var top = a.getBoundingClientRect().top + window.pageYOffset - 6;
+      window.scrollTo({ top: top, behavior: "smooth" });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.p) { state.prob = b.dataset.p; renderPicker(); renderAnswer(); scrollToAnswer(); focusSame("p", b.dataset.p); }
+    else if (b.dataset.g) { state.game = b.dataset.g; renderPicker(); renderAnswer(); focusSame("g", b.dataset.g); }
+    else if (b.id === "reset") { state.prob = null; state.game = "own"; renderPicker(); renderAnswer(); window.scrollTo({ top: 0 }); var f = document.querySelector(".fx-prob"); if (f) f.focus(); }
+  });
+  function focusSame(kind, val) {
+    var el = document.querySelector('[data-' + kind + '="' + val + '"]');
+    if (el && document.activeElement !== el) el.focus({ preventScroll: true });
+  }
+  renderPicker();
+  renderAnswer();
+})();
+</script>
+</body>
+</html>

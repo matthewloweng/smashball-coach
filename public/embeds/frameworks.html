@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the frameworks fit in one practice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --courtfill: #dbe7f5; --tint: #eef3fa; --ball: #f2b705; --ballsoft: #f2b70526;
+  --play: #d4520f; --playsoft: #fbeee6; --adapt: #2b8a3e; --adaptsoft: #e8f4eb; --rot: #6741d9;
+  --time: #1f5aa6; --space: #2b8a3e; --force: #d4520f; --risk: #6741d9;
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: var(--body); color: var(--ink); font-size: 15px; line-height: 1.38; padding: 8px; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 2px; }
+p { margin: 0; }
+
+.fw { max-width: 1100px; margin: 0 auto; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.head h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; margin: 0; }
+.eyebrow { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; color: var(--court); display: block; }
+.hint { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+/* The picture */
+.map { display: grid; gap: 10px 0;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) 76px minmax(0, 1fr) 64px minmax(0, 0.95fr);
+  grid-template-areas:
+    "rear rear rear rear rear . lv"
+    "sp   sp   sp   sp   sp   . lv"
+    "p1   a1   pr   a2   p2   a3 lv"
+    "tac  .    bio  .    adp  .  lv"
+    "rs   rs   rs   rs   rs   .  lv"; }
+.node { border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: opacity 0.25s, box-shadow 0.25s; cursor: pointer; outline: none; }
+.node:focus-visible { box-shadow: 0 0 0 3px var(--ball); }
+.map.spot .node:not(.lit), .map.spot .arrow:not(.lit) { opacity: 0.3; }
+.map.spot .node.lit { box-shadow: 0 2px 10px rgba(20, 32, 48, 0.12); }
+.map.spot .node.on { box-shadow: 0 0 0 2px var(--ink); }
+h2 { font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.1; margin: 0; }
+h2 small { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.03em; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 2px; }
+.cite { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); line-height: 1.35; margin-top: auto; padding-top: 2px; }
+.eg { font-size: 0.85rem; color: var(--muted); }
+.eg b { color: var(--ink); font-weight: 600; }
+
+/* REAR band */
+.rear { grid-area: rear; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px 10px; background: #f7f9fb; }
+.rear .lab { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.rear .lab h2 small { display: inline; margin: 0 0 0 8px; }
+.letters { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.L { border-radius: 8px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--rule); display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 6px; align-items: start; min-width: 0; }
+.L b { font-family: var(--display); font-size: 1.55rem; line-height: 1; color: var(--court); grid-row: span 2; }
+.L strong { font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1.15; overflow-wrap: anywhere; }
+.L span { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
+.L.E { border-color: var(--play); } .L.E b { color: var(--play); }
+.L.A { border-color: var(--adapt); } .L.A b { color: var(--adapt); }
+
+/* Spine */
+.sp { grid-area: sp; display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.95rem; color: var(--ink); }
+.sp::before, .sp::after { content: ""; height: 3px; background: var(--ink); flex: 1; border-radius: 2px; }
+.sp span.c { font-family: var(--mono); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 0.7rem; color: var(--muted); }
+.blk { border-width: 2px; }
+.blk .num { font-family: var(--display); font-weight: 700; font-size: 1.9rem; line-height: 0.9; }
+.blk .ttl { display: flex; align-items: baseline; gap: 8px; }
+.blk.play { border-color: var(--play); background: var(--playsoft); }
+.blk.play .num, .blk.play h2 { color: var(--play); }
+.blk.prac { border-color: var(--court); background: var(--tint); }
+.blk.prac .num, .blk.prac h2 { color: var(--court); }
+.p1 { grid-area: p1; } .pr { grid-area: pr; } .p2 { grid-area: p2; }
+
+.arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; padding: 0 4px; transition: opacity 0.25s; }
+.arrow .ln { width: 100%; height: 3px; background: var(--ink); position: relative; border-radius: 2px; }
+.arrow .ln::after { content: ""; position: absolute; right: -2px; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left: 10px solid var(--ink); border-right: 0; }
+.arrow .pill { font-family: var(--display); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--ball); color: var(--ink); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.arrow .sub { font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.2; }
+.a1 { grid-area: a1; } .a2 { grid-area: a2; } .a3 { grid-area: a3; }
+.a3 .pill { background: var(--adapt); color: #fff; }
+
+/* Layer under the spine */
+.tac { grid-area: tac; } .bio { grid-area: bio; } .adp { grid-area: adp; }
+.under { position: relative; }
+.under::before { content: ""; position: absolute; left: 50%; top: -11px; height: 10px; border-left: 2px dashed var(--muted); }
+.tac { border-color: var(--play); }
+.adp { border-color: var(--adapt); background: var(--adaptsoft); }
+.adp h2 { color: var(--adapt); }
+.tac h2 { color: var(--play); }
+.conc { display: grid; grid-template-columns: 58px 1fr; gap: 3px 6px; font-size: 0.85rem; align-items: center; }
+.ct { font-family: var(--mono); font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; border: 1px solid currentColor; text-align: center; }
+.ct.time { color: var(--time); } .ct.space { color: var(--space); } .ct.force { color: var(--force); } .ct.risk { color: var(--risk); }
+.conc span.g { font-family: var(--mono); font-size: 0.75rem; color: var(--ink); }
+.phases { display: flex; flex-wrap: wrap; gap: 4px; }
+.phases span { font-size: 0.78rem; border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; background: var(--panel); white-space: nowrap; }
+.bm { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.bm span { font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-align: center; background: var(--ballsoft); border: 1px solid #e3c768; border-radius: 4px; line-height: 1.5; }
+.bm-key { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+.ad { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font-size: 0.85rem; align-items: baseline; }
+.ad b { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.03em; white-space: nowrap; }
+
+/* 4Rs and GPAI */
+.rs { grid-area: rs; margin-top: 4px; }
+.rs-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.rmap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rr { border-radius: 8px; border: 1px solid var(--rule); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.rr .r4 { background: var(--ink); color: #fff; padding: 4px 8px; font-family: var(--display); font-weight: 700; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.rr .r4 small { display: block; font-family: var(--body); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 0.78rem; opacity: 0.85; line-height: 1.2; }
+.rr .gp { padding: 5px 8px 6px; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.rr .gp i { font-style: normal; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; width: 100%; }
+.rr .gp span { font-weight: 700; background: var(--tint); border: 1px solid #b9cbe4; color: var(--court); border-radius: 4px; padding: 0 6px; }
+.rs .eg { font-size: 0.83rem; }
+
+/* Levels */
+.lv { grid-area: lv; border-color: var(--adapt); }
+.lv h2 { color: var(--adapt); }
+.lv .cite { margin-top: 0; }
+.ladder { display: flex; flex-direction: column; gap: 4px; }
+.rung { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 6px; padding: 3px 6px; font-size: 0.82rem; line-height: 1.2; }
+.rung b { font-family: var(--display); font-size: 1.05rem; color: var(--court); text-align: center; }
+.rung.top { border-color: var(--ball); background: var(--ballsoft); }
+.rung.top b { color: var(--ink); }
+.up { font-size: 0.85rem; }
+.up b { color: var(--adapt); }
+.two { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 6px; }
+
+/* One column below 900 px: the spine runs top to bottom. */
+@media (max-width: 979px) {
+  .map { max-width: 640px; margin: 0 auto; width: 100%; grid-template-columns: minmax(0, 1fr); gap: 0;
+    grid-template-areas: "rear" "sp" "p1" "tac" "a1" "pr" "bio" "a2" "p2" "adp" "rs" "a3" "lv"; }
+  .rear { margin-bottom: 10px; }
+  .letters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp { margin-bottom: 8px; }
+  .under { margin-top: 10px; }
+  .under::before { left: 24px; }
+  .rs { margin-top: 10px; }
+  .arrow { flex-direction: row; justify-content: flex-start; padding: 6px 0 6px 18px; min-height: 52px; gap: 10px; }
+  .arrow .ln { width: 3px; height: 40px; flex: none; }
+  .arrow .ln::after { right: auto; left: 50%; top: auto; bottom: -3px; transform: translateX(-50%); border: 7px solid transparent; border-top: 10px solid var(--ink); border-bottom: 0; }
+  .arrow .sub { text-align: left; }
+}
+@media (max-width: 600px) {
+  body { padding: 4px; }
+  .fw { padding: 12px 10px; }
+  .head h1 { font-size: 1.4rem; }
+  .letters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .letters { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .node, .arrow { transition: none; } }
+</style>
+</head>
+<body>
+<div class="fw">
+  <div class="head">
+    <div><span class="eyebrow">Rationale</span><h1>How the pieces fit in one practice</h1></div>
+    <span class="hint">Hover or tap a piece to see what it connects to.</span>
+  </div>
+
+  <div class="map" id="map">
+    <div class="node rear" data-id="rear" tabindex="0">
+      <div class="lab">
+        <h2>REAR<small>How each game is designed</small></h2>
+        <p class="cite">Hopper &amp; Gopalan Srinivasa, in press</p>
+      </div>
+      <div class="letters">
+        <div class="L"><b>R</b><strong>Representation</strong><span>Keeps the feel of 6v6: pass, set, attack.</span></div>
+        <div class="L E" data-id="rearE"><b>E</b><strong>Exaggeration</strong><span>Makes one tactical problem stand out.</span></div>
+        <div class="L A" data-id="rearA"><b>A</b><strong>Adaptation</strong><span>Changes the game with the score.</span></div>
+        <div class="L"><b>R</b><strong>Rotation</strong><span>Players rotate opponents and roles.</span></div>
+      </div>
+    </div>
+
+    <div class="sp"><span>Play-practice-play: the spine of every practice <span class="c">(Hopper &amp; Rhoades, 2023)</span></span></div>
+
+    <div class="node blk play p1" data-id="p1" tabindex="0">
+      <div class="ttl"><span class="num">1</span><h2>Play</h2></div>
+      <p>A modified game first. Players meet a tactical problem.</p>
+      <p class="eg">e.g. <b>G1b Deep and Short</b></p>
+    </div>
+    <div class="arrow a1" data-id="a1"><span class="pill">Huddle</span><span class="ln"></span><span class="sub">One tactical question</span></div>
+    <div class="node blk prac pr" data-id="pr" tabindex="0">
+      <div class="ttl"><span class="num">2</span><h2>Practice</h2></div>
+      <p>A task card on the skill the game exposed. Under 10 minutes.</p>
+      <p class="eg">e.g. <b>Tip and roll shot</b></p>
+    </div>
+    <div class="arrow a2" data-id="a2"><span class="ln"></span><span class="sub">Back to the game</span></div>
+    <div class="node blk play p2" data-id="p2" tabindex="0">
+      <div class="ttl"><span class="num">3</span><h2>Play again</h2></div>
+      <p>The same game, to use the skill. Adaptation rules on.</p>
+      <p class="eg">e.g. <b>G1b with adaptation rules</b></p>
+    </div>
+    <div class="arrow a3" data-id="a3"><span class="pill">2 of 3</span><span class="ln"></span><span class="sub">Next format</span></div>
+
+    <div class="node under tac" data-id="tac" tabindex="0">
+      <h2><small>E: what the game exaggerates</small>The tactical problem</h2>
+      <div class="conc">
+        <span class="ct time">Time</span><span class="g">G2 G4</span>
+        <span class="ct space">Space</span><span class="g">G1 G1b G2 G3b G4</span>
+        <span class="ct force">Force</span><span class="g">G1b G3</span>
+        <span class="ct risk">Risk</span><span class="g">G1 G3 G3b</span>
+      </div>
+      <p class="eg">G1b: short and deep kills score 2, so front and back space become the targets.</p>
+      <p class="cite">Hopper &amp; Rhoades, 2022b; Hopper, 2024</p>
+    </div>
+
+    <div class="node under bio" data-id="bio" tabindex="0">
+      <h2><small>On every task card</small>Fundamentals + BIOMECS</h2>
+      <div class="phases"><span>Recovery</span><span>Set-up</span><span>Contact surface</span><span>Impact point</span><span>Hitting zone</span></div>
+      <div class="bm" aria-label="BIOMECS"><span title="Balance">B</span><span title="Inertia">I</span><span title="Opposite force">O</span><span title="Momentum">M</span><span title="Elastic energy">E</span><span title="Coordination chain">C</span><span title="Stability">S</span></div>
+      <p class="bm-key">Balance, Inertia, Opposite force, Momentum, Elastic energy, Coordination chain, Stability. Each cue is tagged with the principle that explains it.</p>
+      <p class="cite">Hopper, n.d.; Hopper &amp; Rhoades, 2023</p>
+    </div>
+
+    <div class="node under adp" data-id="adp" tabindex="0">
+      <h2><small>A: keeps games close</small>Adaptation rules</h2>
+      <div class="ad">
+        <b>Leading</b><span>A harder task. G1b: lead by 3 and your short zone no longer scores 2.</span>
+        <b>Trailing</b><span>An aid back. G3: trail by 5 and get one catch-and-set per triple.</span>
+      </div>
+      <p class="cite">Hopper, 2011; Koekoek et al., 2022</p>
+    </div>
+
+    <div class="node rs" data-id="rs" tabindex="0">
+      <div class="rs-top">
+        <h2><small>During both games</small>4Rs: what players read &rarr; GPAI: what is assessed</h2>
+        <p class="cite">4Rs: Hopper, 2003. GPAI: Hopper, 2003; Mitchell, Oslin &amp; Griffin, 2020</p>
+      </div>
+      <div class="rmap">
+        <div class="rr"><div class="r4">Read<small>cues</small></div><div class="gp"><i>GPAI column</i><span>Decision</span></div></div>
+        <div class="rr"><div class="r4">Respond<small>split-step</small></div><div class="gp"><i>GPAI column</i><span>Cover</span></div></div>
+        <div class="rr"><div class="r4">React<small>adjust, play</small></div><div class="gp"><i>GPAI columns</i><span>Adjust</span><span>Skill</span></div></div>
+        <div class="rr"><div class="r4">Recover<small>base</small></div><div class="gp"><i>GPAI columns</i><span>Base</span><span>Support</span></div></div>
+      </div>
+      <p class="eg">A waiting player fills in the GPAI on one teammate for 2 rally points, then gives one piece of feedback. Only class totals are recorded.</p>
+    </div>
+
+    <div class="node lv" data-id="lv" tabindex="0">
+      <h2><small>Between formats</small>Level up</h2>
+      <p class="up">When <b>2 of 3</b> serve-receives end in a successful attack, the court moves to the next format. Players can also drop back down.</p>
+      <div class="ladder" aria-label="Level progression">
+        <div class="rung top"><b>6v6</b><span>The full game</span></div>
+        <div class="rung"><b>E</b><span>G4 Wash 4v4</span></div>
+        <div class="rung"><b>D</b><span>G3, G3b 3v3 Triples</span></div>
+        <div class="rung"><b>C</b><span>G2 Tag Team</span></div>
+        <div class="rung"><b>B</b><span>G1, G1b Monarch 2v2</span></div>
+        <div class="rung"><b>A</b><span>1v1 "Stop!!"</span></div>
+      </div>
+      <p class="two">Two rules, two jobs: adaptation levels the score inside a game; the two-out-of-three guideline decides when a court is ready for the next game.</p>
+      <p class="cite">Volleyball Canada, 2021; Volleyball Canada, n.d.; Hopper, Knappett &amp; Chapman, n.d.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const CITES = [
+  ["Hopper & Gopalan Srinivasa, in press", "https://drive.google.com/file/d/1qQrkmQki-AasiPCqk2YFGwwl2bkzvH59/view"],
+  ["Hopper & Rhoades, 2023", "https://doi.org/10.52383/itfcoaching.v32i91.405"],
+  ["Hopper & Rhoades, 2022b", "https://doi.org/10.1080/08924562.2022.2120748"],
+  ["Hopper, Knappett & Chapman, n.d.", "https://docs.google.com/presentation/d/18bxLPf-wKfjaAubIYrtYYZqq0K266_jP6oUkl0zmZb0/edit"],
+  ["Hopper, n.d.", "https://sites.google.com/view/ephe-437-net-games/fundamentals"],
+  ["Hopper, 2011", "https://doi.org/10.1080/18377122.2011.9730348"],
+  ["Hopper, 2003", "https://web.uvic.ca/~thopper/WEB/articles/TeachElemPE/Four%20Rs4%20online.pdf"],
+  ["Koekoek et al., 2022", "https://doi.org/10.4324/9781003155782"],
+  ["Mitchell, Oslin & Griffin, 2020", ""],
+  ["Volleyball Canada, 2021", "https://volleyball.ca/uploads/About/LTAD/LTD3.0_240111.pdf"],
+  ["Volleyball Canada, n.d.", "https://volleyball.ca/uploads/About/LTAD/How_it_works_Stage_Appropriate_Volleyball_June_21_EN.pdf"]
+];
+// Link citations inside .cite and .sp text, longest keys first so "Hopper, n.d." does not catch the longer ones.
+document.querySelectorAll(".cite, .sp .c").forEach(el => {
+  let html = el.innerHTML;
+  const marks = [];
+  CITES.slice().sort((a, b) => b[0].length - a[0].length).forEach(([k, url]) => {
+    if (!url) return;
+    const kh = k.replace(/&/g, "&amp;");
+    html = html.split(kh).join(`\u0000${marks.length}\u0000`);
+    marks.push(`<a href="${url}" target="_blank" rel="noopener">${kh}</a>`);
+  });
+  el.innerHTML = html.replace(/\u0000(\d+)\u0000/g, (m, i) => marks[+i]);
+});
+
+// What each piece connects to.
+const LINKS = {
+  rear: ["rear", "p1", "p2", "tac", "adp"],
+  rearE: ["rear", "p1", "tac"],
+  rearA: ["rear", "p2", "adp"],
+  p1: ["p1", "a1", "tac", "rs", "rear"],
+  pr: ["pr", "a1", "a2", "bio"],
+  p2: ["p2", "a2", "a3", "adp", "rs", "lv", "rear"],
+  tac: ["tac", "p1", "rear"],
+  bio: ["bio", "pr"],
+  adp: ["adp", "p2", "rear"],
+  rs: ["rs", "p1", "p2"],
+  lv: ["lv", "a3", "p2"]
+};
+const map = document.getElementById("map");
+let pinned = null;
+function spot(id) {
+  map.querySelectorAll(".lit, .on").forEach(e => e.classList.remove("lit", "on"));
+  if (!id) { map.classList.remove("spot"); return; }
+  map.classList.add("spot");
+  LINKS[id].forEach(x => { const el = map.querySelector(`[data-id="${x}"]`); if (el) el.classList.add("lit"); });
+  const self = map.querySelector(`[data-id="${id}"]`);
+  (self.classList.contains("node") ? self : self.closest(".node")).classList.add("on", "lit");
+}
+function idFrom(t) { const el = t.closest("[data-id]"); return el && LINKS[el.dataset.id] ? el.dataset.id : null; }
+const canHover = window.matchMedia("(hover: hover)").matches;
+if (canHover) {
+  map.addEventListener("mouseover", e => { if (!pinned) spot(idFrom(e.target)); });
+  map.addEventListener("mouseleave", () => { if (!pinned) spot(null); });
+}
+map.addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const id = idFrom(e.target);
+  pinned = (id && id !== pinned) ? id : null;
+  spot(pinned);
+});
+map.addEventListener("focusin", e => { if (!pinned) spot(idFrom(e.target)); });
+map.addEventListener("keydown", e => { if (e.key === "Escape") { pinned = null; spot(null); } });
+</script>
+</body>
+</html>

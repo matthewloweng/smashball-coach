@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same problem, different net</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --courtfill: #dbe7f5; --tint: #eef3fa; --ball: #f2b705; --ballsoft: #f2b70526;
+  --time: #1f5aa6; --space: #2b8a3e; --force: #d4520f; --risk: #6741d9;
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; }
+body { font-family: var(--body); color: var(--ink); font-size: 15px; line-height: 1.4; }
+a { color: var(--court); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+
+/* The widget fills the iframe; the rows scroll inside it, so any embed height works. */
+.cm { height: 100%; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.top { padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; flex: none; }
+.title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; margin: 0; }
+.eyebrow { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; color: var(--court); }
+.lede { margin: 0; color: var(--ink); max-width: 80ch; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.grp > span { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px; }
+.chip { font: inherit; font-size: 0.88rem; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px 4px 10px; cursor: pointer; min-height: 34px; display: inline-flex; align-items: center; gap: 6px; }
+.chip:hover { border-color: var(--court); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.chip.k { padding-left: 12px; }
+.count { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); margin-left: auto; }
+.src { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+.scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.head, .row { display: grid; grid-template-columns: 200px repeat(4, minmax(0, 1fr)); }
+.head { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 2px solid var(--ink); }
+.head div { padding: 8px 10px; font-family: var(--display); font-weight: 700; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.head div.vbh { background: var(--courtfill); color: var(--court); }
+.sect { padding: 10px 12px 6px; font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: #f7f9fb; border-bottom: 1px solid var(--rule); }
+.row { border-bottom: 1px solid var(--rule); }
+.row[hidden], .sect[hidden] { display: none; }
+.rh { padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rh .code { align-self: flex-start; font-family: var(--display); font-weight: 700; font-size: 0.95rem; background: var(--court); color: #fff; padding: 1px 7px; border-radius: 4px; }
+.rh .code.sk { background: var(--ink); }
+.rh h3 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; line-height: 1.1; margin: 0; }
+.rh .ican { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.rh .shared { font-size: 0.8rem; color: var(--muted); }
+.rh .shared b { color: var(--ink); font-weight: 600; background: var(--ballsoft); border: 1px solid #d9b44a; border-radius: 3px; padding: 0 5px; white-space: nowrap; }
+.conn { margin: 2px 0 0; font-size: 0.82rem; border-left: 3px solid var(--ball); background: var(--ballsoft); padding: 5px 8px; border-radius: 0 4px 4px 0; }
+.conn b { display: block; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #7a5c00; }
+.cell { padding: 10px 10px 12px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: opacity 0.2s; }
+.cell.vb { background: var(--tint); }
+.cell p { margin: 0; }
+.cell .sp { display: none; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem; color: var(--muted); }
+.cell.vb .sp { color: var(--court); }
+.cell.dim { opacity: 0.32; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 2px; }
+.t { font-family: var(--mono); font-size: 0.68rem; line-height: 1; padding: 3px 6px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.t-time { color: var(--time); } .t-space { color: var(--space); } .t-force { color: var(--force); } .t-risk { color: var(--risk); }
+.t.f { color: var(--ink); border-radius: 3px; background: var(--ballsoft); border-color: #d9b44a; }
+.empty { padding: 24px 16px; color: var(--muted); }
+.foot { padding: 10px 12px 14px; font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.foot p { margin: 0; }
+
+/* Tablet: the row title spans the top, the four sports sit in a 2 x 2 grid. */
+@media (max-width: 860px) {
+  .head { display: none; }
+  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rh { grid-column: 1 / -1; padding-bottom: 4px; }
+  .cell { border-left: 0; border-top: 1px solid var(--rule); }
+  .cell:nth-child(odd) { border-left: 1px solid var(--rule); }
+  .cell .sp { display: block; }
+}
+/* Phone: stacked cards. */
+@media (max-width: 600px) {
+  .top { padding: 12px 12px 8px; }
+  h1 { font-size: 1.4rem; }
+  .lede { font-size: 0.95rem; }
+  .count { margin-left: 0; width: 100%; }
+  .row { grid-template-columns: 1fr; margin: 10px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .cell, .cell:nth-child(odd) { border-left: 0; }
+  .cell { padding: 8px 12px 9px; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 4px 8px; }
+  .cell .sp { font-size: 0.8rem; letter-spacing: 0.02em; padding-top: 1px; overflow-wrap: anywhere; }
+  .cell .tags { grid-column: 2; margin-top: 0; padding-top: 0; }
+  .rh h3 { font-size: 1.1rem; }
+  .sect { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 420px) {
+  .grp > span { display: none; }
+  .chip { padding: 3px 10px 3px 8px; font-size: 0.85rem; }
+  .lede { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cell { transition: none; } }
+</style>
+</head>
+<body>
+<div class="cm">
+  <div class="top">
+    <div class="title"><span class="eyebrow">Rationale</span><h1>Same problem, different net</h1></div>
+    <p class="lede">Each row is a game or a task-card skill from this resource. Read across to see the same tactical problem, or the same skill fundamental, in the other EPHE 437 sports.</p>
+    <div class="bar">
+      <div class="grp" role="group" aria-label="Filter by tactical concept"><span>Concept</span>
+        <button class="chip" type="button" data-concept="time" aria-pressed="false"><i style="background:var(--time)"></i>Time</button>
+        <button class="chip" type="button" data-concept="space" aria-pressed="false"><i style="background:var(--space)"></i>Space</button>
+        <button class="chip" type="button" data-concept="force" aria-pressed="false"><i style="background:var(--force)"></i>Force</button>
+        <button class="chip" type="button" data-concept="risk" aria-pressed="false"><i style="background:var(--risk)"></i>Risk</button>
+      </div>
+      <div class="grp" role="group" aria-label="Show games or skills"><span>Show</span>
+        <button class="chip k" type="button" data-kind="all" aria-pressed="true">All</button>
+        <button class="chip k" type="button" data-kind="game" aria-pressed="false">Games</button>
+        <button class="chip k" type="button" data-kind="skill" aria-pressed="false">Skills</button>
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="scroll" id="scroll">
+    <div class="head" aria-hidden="true"><div></div><div class="vbh">Volleyball</div><div>Tennis</div><div>Badminton</div><div>Pickleball</div></div>
+    <div id="rows"></div>
+    <div class="foot">
+      <p>Concept tags: time, space, force and risk, the tactical concepts used across EPHE 437 (Hopper &amp; Rhoades, 2022b; Hopper, 2024). Skill tags: the five skill fundamentals from the EPHE 437 charts, with contact surface in place of grip for volleyball (Hopper, n.d.).</p>
+      <p>Yellow "Connections table" notes are quoted from the Rationale page. The other tennis, badminton and pickleball examples are common net-games teaching ideas, not taken from a single source.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Citations used on this page, with the links the site uses.
+const CITES = [
+  ["Hopper & Rhoades, 2022b", "https://doi.org/10.1080/08924562.2022.2120748"],
+  ["Hopper & Gopalan Srinivasa, in press", "https://drive.google.com/file/d/1qQrkmQki-AasiPCqk2YFGwwl2bkzvH59/view"],
+  ["Hopper, 2024", ""],
+  ["Hopper, n.d.", "https://sites.google.com/view/ephe-437-net-games/fundamentals"]
+];
+
+// Each cell: [text, concepts, fundamental (skills only)].
+const ROWS = [
+  { kind: "game", code: "G1", title: "Monarch 2v2: a court that grows",
+    conn: "The tennis game where the winning player's court grows as they win points (Hopper & Rhoades, 2022b)",
+    vb: ["Monarchs start on a 6 m deep court and must defend the full 9 m once they turn back two challenger pairs. Challengers need three rallies in a row.", ["space", "risk"]],
+    te: ["The court-growth game: the winning player's court grows as they win points.", ["space"]],
+    ba: ["Winner stays on: the player who keeps winning defends more of the singles court, and a challenger must win rallies in a row to take over.", ["space", "risk"]],
+    pi: ["King of the court doubles: the winning pair stays on, and challengers must win in a row to take the court.", ["risk"]] },
+  { kind: "game", code: "G1b", title: "Deep and Short scoring",
+    conn: "The long, thin badminton court that exaggerates deep and short play (Hopper & Gopalan Srinivasa, in press). Here 2-point zones do the same job on a normal court.",
+    vb: ["Kills that land short (in front of the 3 m line) or deep (last 3 m) score 2. Tip short, roll deep.", ["space", "force"]],
+    te: ["A drop shot short, then a deep ball behind the service line, to move the opponent up and back.", ["space", "force"]],
+    ba: ["On the long, thin court: a drop to the front, then a clear to the back line.", ["space", "force"]],
+    pi: ["A soft dink into the kitchen, then a lob or a deep drive to the baseline.", ["space", "force"]] },
+  { kind: "game", code: "G2", title: "Tag Team: recover and support",
+    vb: ["After every attack, get back to base and support the hitter. The waiting player watches one teammate and gives one cue at the tag.", ["time", "space"]],
+    te: ["Recover toward the middle of the opponent's possible replies after each shot, ready to split-step.", ["time", "space"]],
+    ba: ["Return to base in the middle of the court after every shot.", ["time", "space"]],
+    pi: ["After the return of serve, move up to the kitchen line. Partners move together.", ["time", "space"]] },
+  { kind: "game", code: "G2", title: "Adaptation: score only on serve",
+    vb: ["A team that wins a game scores only on points it serves in the next one. Serve tough or safe?", ["risk"]],
+    te: ["The same choice on every serve: go for a big first serve, then a safer second serve.", ["risk"]],
+    ba: ["Serve choice under pressure: a safe low short serve, or a flick serve to surprise.", ["risk"]],
+    pi: ["Traditional pickleball scoring already works this way: only the serving side can win a point.", ["risk"]] },
+  { kind: "game", code: "G3", title: "Triples: handicaps for the winner",
+    conn: "Tennis scoring handicaps: the winner starts the next game 15-0 down",
+    vb: ["Win the game and the next one starts 0-2 down. Lead by 3 and you can't tip: you must swing.", ["risk"]],
+    te: ["Handicap scoring: the winner starts the next game 15-0 down.", ["risk"]],
+    ba: ["The winner starts the next game a few points down, or loses one shot (no smash) while leading.", ["risk"]],
+    pi: ["The winning pair starts the next game down, or may not speed the ball up while leading.", ["risk"]] },
+  { kind: "game", code: "G3", title: "Triples: free balls into attack",
+    vb: ["Two free balls follow every serve rally, so each team turns an easy ball into a three-contact back-row attack.", ["time", "force"]],
+    te: ["After the point, the coach feeds a short, high ball. The player moves in and attacks it.", ["time", "force"]],
+    ba: ["The feeder lifts the shuttle high. The player gets behind it and smashes or clears.", ["time", "force"]],
+    pi: ["The feeder pops the ball up above the net. The player attacks it down at the opponents' feet.", ["time", "force"]] },
+  { kind: "game", code: "G1-G3", title: "Catch-and-set aids",
+    conn: "Snap-catch and self-rally aids that are taken away as a player wins",
+    vb: ["A trailing team earns a catch: catch-and-set on contact 2, or a caught pass tossed to the setter. The aid goes as they win.", ["time"]],
+    te: ["Slower red, orange and green balls and smaller courts give more time. Players move to a faster ball as they succeed.", ["time"]],
+    ba: ["Catch the shuttle and throw it back to rally, then switch to hitting once players keep it going.", ["time"]],
+    pi: ["The two-bounce rule builds in time: the serve and the return must bounce before anyone volleys.", ["time"]] },
+  { kind: "game", code: "G3b", title: "Line or Angle scoring",
+    conn: "Pickleball and tennis volleys: closing the angle and aiming away from the opponent at the net",
+    vb: ["A block point, or a kill into the 1.5 m sideline channel, scores 2. The blocker takes line or angle and the hitter reads it.", ["space", "risk"]],
+    te: ["Volleys: close the angle at the net and aim away from the opponent.", ["space", "risk"]],
+    ba: ["Doubles attack: smash straight or cross-court to the side the defence leaves open.", ["space", "risk"]],
+    pi: ["Volleys at the kitchen line: close the angle and aim away from the opponent.", ["space", "risk"]] },
+  { kind: "game", code: "G4", title: "Wash 4v4: defence to attack",
+    vb: ["Big point, little point: win the serve rally and then the coach's free ball to score. A split is a wash.", ["time", "space"]],
+    te: ["Defence to offence: after a defensive lob or slice, look for the short reply and move in to attack it.", ["time", "space"]],
+    ba: ["Defence to attack: after lifting to defend a smash, take the next short or flat reply early.", ["time", "space"]],
+    pi: ["The transition zone: after a third-shot drop, move from the baseline to the kitchen line between shots.", ["time", "space"]] },
+
+  { kind: "skill", code: "Card", title: "Overhand serve", ican: "I can start a point",
+    vb: ["Toss in front of the hitting shoulder, contact at full reach. Float (no spin) or topspin.", ["force", "risk"], "Impact point"],
+    te: ["Toss in front of the hitting shoulder, contact at full reach. Flat, slice or topspin serve.", ["force", "risk"], "Impact point"],
+    ba: ["Underarm serve, hit low: short to the front service line, or high to the back line.", ["space", "risk"], "Impact point"],
+    pi: ["Underhand serve with contact below the waist. Serve deep to keep the receiver back.", ["space"], "Impact point"] },
+  { kind: "skill", code: "Card", title: "Forearm pass", ican: "I can rally",
+    vb: ["Thumbs together, elbows locked: one flat platform, angled to the setter.", ["force"], "Contact surface"],
+    te: ["Return of a fast serve: short backswing, firm grip and racquet face, use the server's pace.", ["force", "time"], "Grip"],
+    ba: ["Blocking a smash: short swing, firm racquet face angled so the shuttle drops over the net.", ["force"], "Grip"],
+    pi: ["Return of serve: firm wrist, paddle face angled up, return deep, then move to the kitchen line.", ["space", "time"], "Grip"] },
+  { kind: "skill", code: "Card", title: "Overhead set", ican: "I can rally",
+    vb: ["Feet under the ball, hips square to the target, hands up early above the forehead. A high set buys time.", ["time"], "Set-up"],
+    te: ["Defensive lob: set up early, open the racquet face, lift high and deep to buy time.", ["time"], "Set-up"],
+    ba: ["High clear: get behind the shuttle early and send it high to the back line to buy time.", ["time"], "Set-up"],
+    pi: ["Third-shot drop: set up early, lift the ball softly into the kitchen to buy time to move up.", ["time"], "Set-up"] },
+  { kind: "skill", code: "Card", title: "Attack approach and arm swing", ican: "I can play net",
+    vb: ["Contact at the top of your reach, in front of the hitting shoulder. Shoulder, elbow and wrist whip through in sequence.", ["force"], "Impact point"],
+    te: ["Overhead smash: turn sideways, contact high and in front, throwing action through the ball.", ["force"], "Impact point"],
+    ba: ["Smash: get behind the shuttle, contact high and in front, forearm and wrist snap down.", ["force"], "Impact point"],
+    pi: ["Overhead on a short lob: contact high and in front, hit down at the opponents' feet.", ["force", "space"], "Impact point"] },
+  { kind: "skill", code: "Card", title: "Tip and roll shot", ican: "I can play net",
+    vb: ["Same approach and arm draw as a full swing, then tip short or roll deep, so the defence can't read it.", ["space", "risk"], "Set-up"],
+    te: ["Disguised drop shot: same preparation as a drive, then a soft ball short.", ["space", "risk"], "Set-up"],
+    ba: ["Drop shot from the same overhead action as a smash or a clear.", ["space", "risk"], "Set-up"],
+    pi: ["Same ready position for a dink or a speed-up, so the opponent can't tell which is coming.", ["force", "risk"], "Set-up"] },
+  { kind: "skill", code: "Card", title: "Block", ican: "I can play net",
+    vb: ["Big, firm hands, fingers spread, pressed over the net. Take line or angle.", ["space"], "Contact surface"],
+    te: ["Volley: racquet up and in front, firm wrist, short punch, no big swing.", ["space", "time"], "Grip"],
+    ba: ["Net kill: racquet up early at the net, firm grip, short tap down before the shuttle drops.", ["time", "force"], "Grip"],
+    pi: ["Kitchen-line volley: paddle up and in front, firm wrist, short punch.", ["space", "time"], "Grip"] },
+  { kind: "skill", code: "Card", title: "Dig and overhead save", ican: "I can rally",
+    vb: ["Back to base as your attack crosses the net. Be still as the hitter contacts. Give with the body on hard hits.", ["time", "force"], "Recovery"],
+    te: ["Recover to the middle, split-step as the opponent hits, then block it back or lob high.", ["time"], "Recovery"],
+    ba: ["Recover to base, split-step as the opponent smashes, stay low and wide, then block or lift.", ["time", "force"], "Recovery"],
+    pi: ["Recover to the kitchen line, split-step as the opponent speeds up, and let a soft paddle absorb the pace (a reset).", ["time", "force"], "Recovery"] }
+];
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function linkCites(html) {
+  CITES.forEach(([k, url]) => {
+    if (!url) return;
+    const kh = k.replace(/&/g, "&amp;");
+    html = html.split(kh).join(`<a href="${url}" target="_blank" rel="noopener">${kh}</a>`);
+  });
+  return html;
+}
+const NAMES = { time: "Time", space: "Space", force: "Force", risk: "Risk" };
+const SPORTS = [["vb", "Volleyball"], ["te", "Tennis"], ["ba", "Badminton"], ["pi", "Pickleball"]];
+// Volleyball replaces grip with contact surface; the other sports use grip.
+const FUND = { "Grip": "Grip", "Contact surface": "Contact surface" };
+
+function cellHtml(key, label, c) {
+  const [text, concepts, fund] = c;
+  const tags = concepts.map(x => `<span class="t t-${x}">${NAMES[x]}</span>`).join("") + (fund ? `<span class="t f" title="Skill fundamental">${esc(FUND[fund] || fund)}</span>` : "");
+  return `<div class="cell ${key}" data-c="${concepts.join(" ")}"><span class="sp">${label}</span><p>${linkCites(esc(text))}</p><div class="tags">${tags}</div></div>`;
+}
+function shared(r) {
+  const f = SPORTS.map(([k]) => r[k][2]);
+  const norm = f.map(x => (x === "Grip" || x === "Contact surface") ? "Contact surface or grip" : x);
+  return norm.every(x => x === norm[0]) ? norm[0] : norm[0] + " (varies)";
+}
+function rowHtml(r) {
+  const all = new Set(); SPORTS.forEach(([k]) => r[k][1].forEach(x => all.add(x)));
+  const head = `<div class="rh"><span class="code${r.kind === "skill" ? " sk" : ""}">${esc(r.code)}</span><h3>${esc(r.title)}</h3>${r.ican ? `<span class="ican">${esc(r.ican)}</span>` : ""}${r.kind === "skill" ? `<span class="shared">Shared fundamental: <b>${esc(shared(r))}</b></span>` : ""}${r.conn ? `<p class="conn"><b>Connections table</b>${linkCites(esc(r.conn))}</p>` : ""}</div>`;
+  return `<article class="row" data-kind="${r.kind}" data-c="${[...all].join(" ")}">${head}${SPORTS.map(([k, l]) => cellHtml(k, l, r[k])).join("")}</article>`;
+}
+document.getElementById("rows").innerHTML =
+  `<div class="sect" data-sect="game">Games: the tactical problem</div>` + ROWS.filter(r => r.kind === "game").map(rowHtml).join("") +
+  `<div class="sect" data-sect="skill">Task-card skills: the shared fundamental</div>` + ROWS.filter(r => r.kind === "skill").map(rowHtml).join("") +
+  `<p class="empty" id="empty" hidden>No rows match. Turn a concept chip off.</p>`;
+
+const state = { concepts: new Set(), kind: "all" };
+function apply() {
+  let shown = 0;
+  document.querySelectorAll(".row").forEach(row => {
+    const rc = row.dataset.c.split(" ");
+    const kindOk = state.kind === "all" || row.dataset.kind === state.kind;
+    const cOk = state.concepts.size === 0 || rc.some(x => state.concepts.has(x));
+    row.hidden = !(kindOk && cOk);
+    if (!row.hidden) shown++;
+    row.querySelectorAll(".cell").forEach(cell => {
+      const cc = cell.dataset.c.split(" ");
+      cell.classList.toggle("dim", state.concepts.size > 0 && !cc.some(x => state.concepts.has(x)));
+    });
+  });
+  document.querySelectorAll(".sect").forEach(s => {
+    s.hidden = !document.querySelector(`.row[data-kind="${s.dataset.sect}"]:not([hidden])`);
+  });
+  document.getElementById("empty").hidden = shown > 0;
+  document.getElementById("count").textContent = `Showing ${shown} of ${ROWS.length} rows`;
+}
+document.querySelectorAll("[data-concept]").forEach(b => b.addEventListener("click", () => {
+  const c = b.dataset.concept;
+  if (state.concepts.has(c)) state.concepts.delete(c); else state.concepts.add(c);
+  b.setAttribute("aria-pressed", state.concepts.has(c));
+  apply();
+}));
+document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => {
+  if (b.tagName !== "BUTTON") return;
+  state.kind = b.dataset.kind;
+  document.querySelectorAll("button[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  apply();
+}));
+document.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!--
+  Which game next? - Smashball to Tripleball level finder (EPHE 437 extension project)
+  Google Sites: Insert > Embed > Embed code, paste this whole file.
+  Recommended embed height: 680 px (fits every question and the result at desktop width; on phones the result scrolls inside the frame).
+  Self-contained: inline CSS and JS, Google Fonts only, no storage, no external data.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which game next?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html, body { margin: 0; background: #fff; }
+body { padding: 8px; }
+.lf {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --orange: #d4520f; --ball: #f2b705; --green: #2b8a3e; --soft: #f4f7fb; --wait: #8a96a6;
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.4;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; max-width: 1040px; margin: 0 auto;
+}
+.lf * { box-sizing: border-box; }
+.lf-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.lf-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1.1; }
+.lf-code { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.05rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.lf-sub { margin: -6px 0 0; color: var(--muted); font-size: 0.98rem; }
+.lf-btn { font: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; flex: none; min-height: 44px; min-width: 44px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0 14px; }
+.lf-btn:hover { border-color: var(--court); }
+.lf-btn[disabled] { opacity: 0.45; cursor: default; }
+.lf-btn.primary { background: var(--court); border-color: var(--court); color: #fff; }
+.lf-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.lf-steps button { font: inherit; width: 100%; text-align: left; border: 0; border-top: 4px solid var(--rule); background: none; padding: 5px 0 0; color: var(--muted); font-size: 0.8rem; cursor: pointer; font-family: "IBM Plex Mono", ui-monospace, monospace; min-height: 32px; }
+.lf-steps button[disabled] { cursor: default; }
+.lf-steps .done button { border-top-color: var(--court); color: var(--ink); }
+.lf-steps .now button { border-top-color: var(--ball); color: var(--ink); font-weight: 500; }
+.lf-steps .n { margin-right: 4px; }
+.lf-panel { display: flex; flex-direction: column; gap: 10px; }
+.lf-q { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+.lf-q:focus { outline: none; }
+.lf-help { margin: -4px 0 0; color: var(--muted); font-size: 0.95rem; }
+.lf-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lf-opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lf-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lf-opt { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 64px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; }
+.lf-opt:hover { border-color: var(--court); background: var(--soft); }
+.lf-opt b { font-size: 1.02rem; line-height: 1.2; }
+.lf-opt .k { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--court); line-height: 1; }
+.lf-opt span { font-size: 0.84rem; color: var(--muted); line-height: 1.25; }
+.lf-opt.short { min-height: 52px; align-items: center; justify-content: center; text-align: center; }
+.lf-opt.big { align-items: center; justify-content: center; text-align: center; }
+.lf-opt.big .k { font-size: 2.1rem; }
+.lf-opt[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: #fff; }
+.lf-opt[aria-pressed="true"] .k, .lf-opt[aria-pressed="true"] span { color: #fff; }
+.lf-sublabel { margin: 4px 0 -2px; font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1rem; }
+.lf-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.lf-btn:focus-visible, .lf-opt:focus-visible, .lf-steps button:focus-visible, .lf a:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+/* result */
+.lf-res { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lf-card { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); }
+.lf-card.soft { background: var(--soft); }
+.lf-verdict { align-self: flex-start; font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; padding: 2px 10px; border-radius: 4px; color: #fff; }
+.lf-verdict.up { background: var(--green); } .lf-verdict.stay { background: var(--court); } .lf-verdict.down { background: var(--orange); }
+.lf-rec { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+.lf-rec small { display: block; font-size: 1rem; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+.lf-res p { margin: 0; }
+.lf-why { font-size: 0.98rem; }
+.lf-tip { border-left: 4px solid var(--ball); background: #fdf6dc; padding: 6px 10px; border-radius: 0 6px 6px 0; font-size: 0.93rem; }
+.lf-alt { font-size: 0.93rem; color: var(--muted); }
+.lf-alt b { color: var(--ink); }
+.lf-small { font-size: 0.88rem; color: var(--muted); }
+.lf-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.lf-site { font-size: 0.95rem; }
+.lf-site a { color: var(--court); font-weight: 600; text-underline-offset: 2px; }
+.lf-ladder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.lf-ladder li { border: 1px solid var(--rule); border-radius: 6px; padding: 5px 2px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; min-width: 0; }
+.lf-ladder b { font-family: "Barlow Condensed", sans-serif; font-size: 1.2rem; line-height: 1; }
+.lf-ladder .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 40px; min-height: 7px; }
+.lf-ladder .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--wait); display: block; }
+.lf-ladder em { font-style: normal; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.62rem; color: var(--muted); min-height: 0.9em; line-height: 1; }
+.lf-ladder li.now { border: 2px solid var(--ink); }
+.lf-ladder li.next { background: var(--court); border-color: var(--court); color: #fff; }
+.lf-ladder li.next .dots i { background: var(--ball); }
+.lf-ladder li.next em { color: #fff; }
+.lf-answers { display: flex; flex-wrap: wrap; gap: 6px; }
+.lf-answers button { font: inherit; font-size: 0.82rem; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 4px 11px; cursor: pointer; min-height: 32px; }
+.lf-answers button:hover { border-color: var(--court); }
+.lf-answers button:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+.lf-foot { border-top: 1px solid var(--rule); padding-top: 8px; font-size: 0.82rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .lf-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lf-opts.three { grid-template-columns: 1fr; }
+  .lf-opts.three.short { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lf-opts.big4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lf-res { grid-template-columns: 1fr; }
+  .lf-steps button { font-size: 0.7rem; }
+}
+@media (max-width: 420px) {
+  body { padding: 4px; }
+  .lf { padding: 10px; }
+  .lf-title { font-size: 1.35rem; }
+  .lf-code { font-size: 0.9rem; }
+  .lf-q { font-size: 1.3rem; }
+  .lf-opt { min-height: 58px; padding: 8px 9px; }
+  .lf-rec { font-size: 1.5rem; }
+  .lf-steps { gap: 3px; }
+  .lf-steps li:not(.now) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lf-steps button { font-size: 0.72rem; }
+  .lf-sub { font-size: 0.92rem; }
+}
+</style>
+</head>
+<body>
+<div class="lf" id="lf">
+  <div class="lf-head">
+    <h1 class="lf-title"><span class="lf-code">Coach tool</span>Which game next?</h1>
+    <button type="button" class="lf-btn" id="restart">Start over</button>
+  </div>
+  <p class="lf-sub">Four quick questions about today's game. Volleyball Canada's two-out-of-three guideline picks the level.</p>
+  <ol class="lf-steps" id="steps" aria-label="Progress"></ol>
+  <div class="lf-panel" id="panel" aria-live="polite"></div>
+  <div class="lf-foot">Levels A-E and 6v6 follow the site's level table, built on Volleyball Canada's Smashball and Tripleball and the UVic level chart (Volleyball Canada, 2021, n.d.; Hopper, Knappett &amp; Chapman, n.d.). Inside a game, the adaptation rules do the levelling (Hopper, 2011); between formats, two out of three decides.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var HOME = "https://sites.google.com/view/smashball-to-tripleball/home";
+  // Level table and game set-ups copied from the site (LEVELS, GAMES[].players).
+  var LV = [
+    { k: "A", label: "1v1", dots: 1, name: "1v1 \"Stop!!\"", main: "a" },
+    { k: "B", label: "2v2", dots: 2, name: "2v2 Monarch", main: "g1", alt: "g1b" },
+    { k: "C", label: "2(1)v2(1)", dots: 3, name: "Tag Team 2(1) v 2(1)", main: "g2" },
+    { k: "D", label: "3v3", dots: 3, name: "3v3 Triples (UVic chart)", main: "g3", alt: "g3b" },
+    { k: "E", label: "4v4", dots: 4, name: "Wash 4v4 (Tripleball)", main: "g4" },
+    { k: "6v6", label: "6v6", dots: 6, name: "6v6, the full game", main: "6v6" }
+  ];
+  var G = {
+    a: { lvl: 0, code: "A", name: "1v1 \"Stop!!\"", sub: "Level A warm-up", page: "Levels and Games (level table, Level A)",
+      setup: "1v1, 4.5 m x 4.5 m per side. Pass to self, set to self, attack. Warm-up only for this team (5 min). Win twice: court extends to 6 m deep. Win again: must jump-attack." },
+    g1: { lvl: 1, code: "G1", name: "Monarch 2v2: Going for 3", sub: "Level B", page: "Levels and Games > G1 Monarch 2v2",
+      setup: "2v2 on half-width courts (4.5 m wide x 9 m deep per side). 2-3 pairs per mini court. Split one full court lengthwise to run two games (8-12 players). An odd player joins a pair as a sub. The waiting pair serves to targets on court 2 until it is their turn." },
+    g1b: { lvl: 1, code: "G1b", name: "Monarch court: Deep and Short", sub: "Level B", page: "Levels and Games > G1 Monarch 2v2 (G1b scoring)",
+      setup: "Same half-width courts as G1. 4 players per mini court, up to four mini courts across both full courts. With 10-12 players, run three mini courts and swap extra players in each game. Mark the deep zone with one cone on each sideline, 3 m in from the end line." },
+    g2: { lvl: 2, code: "G2", name: "Tag Team 2(1) v 2(1)", sub: "Level C", page: "Levels and Games > G2 Tag Team",
+      setup: "Teams of 3 playing 2v2 on a half-width court, one player waiting off court. 6 players per mini court (two teams of 3). Run two mini courts per full court." },
+    g3: { lvl: 3, code: "G3", name: "3v3 Triples", sub: "Level D", page: "Levels and Games > G3 3v3 Triples",
+      setup: "3v3 on a full court, back-row attacks only. Teams of 3 across two courts (10-14 players). The waiting team feeds the free balls with a two-handed toss from the net post. Winners move up a court, losers move down." },
+    g3b: { lvl: 3, code: "G3b", name: "Triples court: Line or Angle", sub: "Level D", page: "Levels and Games > G3 3v3 Triples (G3b scoring)",
+      setup: "G3 set-up. Teams of 3 across two courts (10-14 players). The waiting team feeds free balls and keeps score. Mark each sideline channel with a cone at the net and at the end line, 1.5 m in from the sideline." },
+    g4: { lvl: 4, code: "G4", name: "Wash 4v4: Bridge to 6v6", sub: "Level E", page: "Levels and Games > G4 Wash 4v4",
+      setup: "4v4 on a full court. Three teams of 3-4 on court 1 (10-14 players): two play, one waits. On each wash, two waiting players fill in the GPAI form on one player and the others serve to targets on court 2. Court 2 hosts the 6v6 at the end." },
+    "6v6": { lvl: 5, code: "6v6", name: "6v6, the full game", sub: "The goal", page: "Practice Plans > Practice 6, and Levels and Games",
+      setup: "6v6 on one court. Run two 3-minute contact counts, one on each side, as in practices 1 and 6, to see what transferred." }
+  };
+  var FORMAT_ORDER = ["a", "g1", "g1b", "g2", "g3", "g3b", "g4", "6v6"];
+  var FORMAT_SHORT = { a: "1v1 warm-up", g1: "Monarch 2v2", g1b: "Deep and Short", g2: "Tag Team", g3: "3v3 Triples", g3b: "Line or Angle", g4: "Wash 4v4", "6v6": "The full game" };
+
+  var STEPS = [
+    { id: "fmt", tab: "1 Format" },
+    { id: "succ", tab: "2 Success" },
+    { id: "close", tab: "3 Scores" },
+    { id: "num", tab: "4 Numbers" },
+    { id: "res", tab: "Result" }
+  ];
+  var CLOSE = [
+    { id: "close", b: "Close", s: "Most games end within 2-3 points" },
+    { id: "side", b: "One side keeps winning", s: "Same pair or team on top, games lopsided" },
+    { id: "court", b: "One court is ahead", s: "One court succeeds, the other struggles" }
+  ];
+  var PLAYERS = [{ id: "few", b: "Under 10" }, { id: "ok", b: "10-14" }, { id: "many", b: "15 or more" }];
+  var COURTS = [{ id: "1", b: "1 court" }, { id: "2", b: "2 courts" }];
+
+  var st;
+  function reset() { st = { step: 0, fmt: null, succ: null, close: null, players: null, courts: null }; }
+  reset();
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+
+  function answered(i) {
+    return [st.fmt !== null, st.succ !== null, st.close !== null, st.players !== null && st.courts !== null][i];
+  }
+  function maxStep() { var i = 0; while (i < 4 && answered(i)) i++; return i; }
+
+  function renderSteps() {
+    var max = maxStep();
+    $("steps").innerHTML = STEPS.map(function (s, i) {
+      var cls = i === st.step ? "now" : (i < 4 ? answered(i) : max === 4) ? "done" : "";
+      var can = i <= max && i !== st.step;
+      var parts = s.tab.split(" "), lbl = parts.length > 1 ? '<span class="n">' + parts[0] + '</span><span class="t">' + parts[1] + "</span>" : '<span class="n">' + (i + 1) + '</span><span class="t">' + s.tab + "</span>";
+      return '<li class="' + cls + '"><button type="button" data-step="' + i + '"' + (can ? "" : " disabled") + (i === st.step ? ' aria-current="step"' : "") + ">" + lbl + "</button></li>";
+    }).join("");
+  }
+
+  function opt(attrs, pressed, inner, extra) {
+    return '<button type="button" class="lf-opt' + (extra || "") + '" ' + attrs + ' aria-pressed="' + pressed + '">' + inner + "</button>";
+  }
+  function nav(showNext) {
+    return '<div class="lf-nav">' + (st.step > 0 ? '<button type="button" class="lf-btn" data-back="1">Back</button>' : "<span></span>") +
+      (showNext ? '<button type="button" class="lf-btn primary" data-go="res"' + (answered(3) ? "" : " disabled") + ">Show the next game</button>" : "") + "</div>";
+  }
+
+  function renderPanel(focusQ) {
+    var p = $("panel"), h = "";
+    if (st.step === 0) {
+      h = '<h2 class="lf-q" tabindex="-1">Which game are you playing now?</h2><p class="lf-help">Pick the format most of the team is on today.</p><div class="lf-opts" role="group" aria-label="Current game">' +
+        FORMAT_ORDER.map(function (id) {
+          var g = G[id];
+          return opt('data-fmt="' + id + '"', st.fmt === id, '<span class="k">' + g.code + "</span><b>" + esc(FORMAT_SHORT[id]) + "</b><span>" + esc(g.sub) + "</span>");
+        }).join("") + "</div>" + nav(false);
+    } else if (st.step === 1) {
+      h = '<h2 class="lf-q" tabindex="-1">Of the last 3 serve-receives, how many ended in a successful third-contact attack?</h2>' +
+        '<p class="lf-help">Watch one court. Successful = a smash or tip on contact 3 that lands in or forces a free ball back.</p><div class="lf-opts big4" role="group" aria-label="Successful attacks out of 3">' +
+        [0, 1, 2, 3].map(function (n) {
+          return opt('data-succ="' + n + '" aria-label="' + n + ' of 3"', st.succ === n, '<span class="k">' + n + "</span><span>of 3</span>", " big");
+        }).join("") + "</div>" + nav(false);
+    } else if (st.step === 2) {
+      h = '<h2 class="lf-q" tabindex="-1">Are the games close?</h2><p class="lf-help">Look at the last few scores on each court.</p><div class="lf-opts three" role="group" aria-label="How close the games are">' +
+        CLOSE.map(function (c) { return opt('data-close="' + c.id + '"', st.close === c.id, "<b>" + esc(c.b) + "</b><span>" + esc(c.s) + "</span>"); }).join("") + "</div>" + nav(false);
+    } else if (st.step === 3) {
+      h = '<h2 class="lf-q" tabindex="-1">How many players and courts today?</h2>' +
+        '<p class="lf-sublabel" id="pl">Players</p><div class="lf-opts three short" role="group" aria-labelledby="pl">' +
+        PLAYERS.map(function (c) { return opt('data-players="' + c.id + '"', st.players === c.id, "<b>" + c.b + "</b>", " short"); }).join("") + "</div>" +
+        '<p class="lf-sublabel" id="ct">Courts</p><div class="lf-opts two" role="group" aria-labelledby="ct">' +
+        COURTS.map(function (c) { return opt('data-courts="' + c.id + '"', st.courts === c.id, "<b>" + c.b + "</b>", " short"); }).join("") + "</div>" + nav(true);
+    } else {
+      h = renderResult();
+    }
+    p.innerHTML = h;
+    renderSteps();
+    if (focusQ) { var q = p.querySelector(".lf-q, .lf-rec"); if (q) q.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+  }
+
+  function decide() {
+    var cur = G[st.fmt], c = cur.lvl, s = st.succ, move, target, game, alt = null, aid = null;
+    if (s >= 2) move = "up"; else if (s === 1) move = "stay"; else move = "down";
+    if (move === "up" && c === 5) move = "top";
+    if (move === "down" && c === 0) move = "floor";
+    target = move === "up" ? c + 1 : move === "down" ? c - 1 : c;
+    if (move === "stay" || move === "top" || move === "floor") game = st.fmt;
+    else game = LV[target].main;
+    // same-level variations and aids
+    if (move === "up" && st.fmt === "g1") alt = "<b>Not played G1b yet?</b> It is the same court with new scoring (practice 2) and one more tactical problem before G2.";
+    if (move === "up" && st.fmt === "g3") alt = "<b>Not played G3b yet?</b> It is the same court with new scoring (practice 5): reading the block, line or angle.";
+    if (move === "stay" && st.fmt === "g1") alt = "<b>Same level, new problem:</b> when G1 feels settled, switch to G1b scoring on the same court.";
+    if (move === "stay" && st.fmt === "g3") alt = "<b>Same level, new problem:</b> when G3 feels settled, switch to G3b scoring on the same court.";
+    if (move === "stay" && (st.fmt === "g1b" || st.fmt === "g3b")) alt = "<b>Same level:</b> you can also go back to " + (st.fmt === "g1b" ? "G1" : "G3") + " scoring on the same court.";
+    if (move === "down") {
+      if (game === "a") aid = "Use Level A as a 5-minute warm-up, then go back to G1 with its catch-and-set aid on (challengers who lose twice may catch-and-set once on contact 2).";
+      if (game === "g1") aid = "Play G1 with its adaptation table on: challengers who lose twice in a row may catch-and-set once on contact 2.";
+      if (game === "g2") aid = "Play G2 with its adaptation table on: a team that loses two games in a row may catch its first serve-receive pass and toss it to the setter.";
+      if (game === "g3") aid = "Play G3 with its adaptation table on: trailing by 3, one front-court attack per triple; trailing by 5, one catch-and-set per triple.";
+      if (game === "g4") aid = "Play G4 with its adaptation table on: a team that loses three washes in a row gets a high free ball to its setter's hands. Volleyball Canada warns against moving to 6v6 too early.";
+    }
+    if (move === "floor") aid = "Keep the court 4.5 m deep (the 6 m court is the adaptation for players who win twice), then try G1 with its catch-and-set aid.";
+    return { move: move, cur: c, target: target, game: game, alt: alt, aid: aid };
+  }
+
+  function renderResult() {
+    var d = decide(), g = G[d.game], s = st.succ, cur = G[st.fmt];
+    var verdict = { up: ["up", "Move up"], top: ["stay", "Stay at 6v6"], stay: ["stay", "Stay at this level"], down: ["down", "Move down"], floor: ["stay", "Stay at Level A"] }[d.move];
+    var why;
+    if (d.move === "up") why = s + " of 3 serve-receives ended in a successful attack. That meets Volleyball Canada's two-out-of-three guideline (about 70% success), so move up one level.";
+    else if (d.move === "top") why = s + " of 3 in 6v6: you have reached the goal of the progression. Keep 6v6 and use a small-sided game in the play-practice-play cycle to fix what 6v6 exposes.";
+    else if (d.move === "stay" && d.cur === 5) why = "1 of 3 in 6v6 is below the two-out-of-three guideline. Keep 6v6 for now and count again; if the next count is also low, drop back to G4.";
+    else if (d.move === "stay") why = "1 of 3 is below the two-out-of-three guideline. Stay on this game and let its adaptation rules do the levelling, then count 3 serve-receives again after the next game.";
+    else if (d.move === "down") why = "0 of 3 means the format is too hard right now. Drop back one level to build success, then move up again when two out of three come back.";
+    else why = "0 of 3 at the first level. Stay on Level A and keep it simple.";
+    var tip = "";
+    if (st.close === "close") tip = "Games are close, so the adaptation rules are doing their job. Players learn most from opponents they can actually compete with (Rhoades &amp; Hopper, 2020).";
+    else if (st.close === "side") tip = "One side keeps winning. Before changing format, check the adaptation table is on, so the leader takes a harder task and the trailing side earns an aid (Hopper, 2011)." +
+      (d.move === "up" ? " If the strong side gave you the count, count 3 serve-receives for the other side too before moving the whole court." : "");
+    else tip = (d.move === "up" ? "Move only the court that reached two out of three. The other court keeps playing " + cur.code + " until it gets there." : "Count each court on its own. The two courts can play different formats on the same day.");
+    var fit = [];
+    if (st.players !== "ok" || st.courts !== "2") fit.push("The site's games are planned for 10-14 players on two courts. With fewer players or one court, waiting players serve to targets or fill in the GPAI form, as in the practice plans.");
+    if (d.game === "6v6" && st.players === "few") fit.push("6v6 needs 12 players. With fewer, stay on G4, the bridge format, until you have the numbers.");
+    if (d.game === "g4" && st.courts === "1") fit.push("With one court, the closing 6v6 runs on the same court after G4.");
+    if (st.players === "many") fit.push("With 15 or more, add a waiting pair or team on each court and rotate them in.");
+
+    var ladder = '<ol class="lf-ladder" aria-label="Level ladder">' + LV.map(function (l, i) {
+      var cls = i === d.target ? "next" : i === d.cur ? "now" : "";
+      var tag = i === d.target ? (d.target === d.cur ? "stay" : "next") : i === d.cur ? "now" : "";
+      var dots = ""; for (var k = 0; k < l.dots; k++) dots += "<i></i>";
+      return '<li class="' + cls + '"' + (tag ? ' aria-label="Level ' + l.k + ", " + tag + '"' : "") + "><b>" + l.k + '</b><span class="dots" aria-hidden="true">' + dots + "</span><em>" + (tag ? tag.toUpperCase() : "&nbsp;") + "</em></li>";
+    }).join("") + "</ol>";
+
+    var lvlName = d.game === "6v6" ? "6v6" : "Level " + LV[g.lvl].k;
+    var left = '<div class="lf-card"><span class="lf-verdict ' + verdict[0] + '">' + verdict[1] + "</span>" +
+      '<h2 class="lf-rec" tabindex="-1"><small>Play next</small>' + (d.game === "6v6" ? "" : g.code + " ") + esc(g.name) + "</h2>" +
+      '<p class="lf-why">' + why + "</p>" +
+      (d.aid ? '<p class="lf-alt"><b>Aid on:</b> ' + esc(d.aid) + "</p>" : "") +
+      (d.alt ? '<p class="lf-alt">' + d.alt + "</p>" : "") +
+      '<p class="lf-tip">' + tip + "</p>" +
+      '<p class="lf-site"><span class="lf-label">On the site</span><br><a href="' + HOME + '" target="_blank" rel="noopener">' + esc(g.page) + "</a></p></div>";
+    var right = '<div class="lf-card soft">' + ladder +
+      '<p class="lf-small"><span class="lf-label">' + lvlName + " set-up</span><br>" + esc(g.setup) + "</p>" +
+      (fit.length ? '<p class="lf-small"><span class="lf-label">Your numbers</span><br>' + esc(fit.join(" ")) + "</p>" : "") +
+      '<div><span class="lf-label">Your answers (tap to change)</span><div class="lf-answers" style="margin-top:4px">' +
+      '<button type="button" data-step="0">Now: ' + cur.code + "</button>" +
+      '<button type="button" data-step="1">' + s + " of 3 successful</button>" +
+      '<button type="button" data-step="2">' + esc(CLOSE.filter(function (c) { return c.id === st.close; })[0].b) + "</button>" +
+      '<button type="button" data-step="3">' + PLAYERS.filter(function (c) { return c.id === st.players; })[0].b + " players, " + st.courts + " court" + (st.courts === "1" ? "" : "s") + "</button>" +
+      "</div></div></div>";
+    return '<div class="lf-res">' + left + right + "</div>";
+  }
+
+  function go(step) { st.step = step; renderPanel(true); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    var ds = b.dataset;
+    if (ds.fmt) { st.fmt = ds.fmt; go(1); }
+    else if (ds.succ !== undefined) { st.succ = +ds.succ; go(2); }
+    else if (ds.close) { st.close = ds.close; go(3); }
+    else if (ds.players || ds.courts) {
+      if (ds.players) st.players = ds.players; else st.courts = ds.courts;
+      if (answered(3)) go(4);
+      else { renderPanel(false); var nb = document.querySelector('[data-' + (ds.players ? "players" : "courts") + '="' + (ds.players || ds.courts) + '"]'); if (nb) nb.focus(); }
+    }
+    else if (ds.go === "res") go(4);
+    else if (ds.back) go(st.step - 1);
+    else if (ds.step !== undefined) go(+ds.step);
+    else if (b.id === "restart") { reset(); go(0); }
+  });
+  renderPanel(false);
+})();
+</script>
+</body>
+</html>
