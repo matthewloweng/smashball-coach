@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task-card drills, animated</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>body{margin:0;padding:8px;background:#fff}
+.dr-bar{max-width:1040px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:"Source Sans 3",Arial,sans-serif}
+.dr-bar b{font-family:"Barlow Condensed",sans-serif;font-size:1.25rem;margin-right:6px;color:#142030}
+.dr-chip{font:inherit;font-size:0.95rem;border:1px solid #d6dde6;background:#fff;color:#142030;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.dr-chip[aria-pressed="true"]{background:#1f5aa6;border-color:#1f5aa6;color:#fff}
+.dr-chip:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.ca {
+  --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
+  --floor: #f3ece1; --courtfill: #dbe7f5; --line: #ffffff; --net: #142030;
+  --teamA: #1f5aa6; --teamB: #d4520f; --wait: #8a96a6; --coach: #2b8a3e; --ball: #f2b705;
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; max-width: 1040px; margin: 0 auto;
+}
+.ca * { box-sizing: border-box; }
+.ca-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.ca-title { display: flex; align-items: baseline; gap: 10px; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.55rem; line-height: 1.1; }
+.ca-code { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.1rem; }
+.ca-board { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); }
+.ca-board .bd { display: flex; align-items: center; gap: 6px; }
+.ca-board b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ca-pips { display: inline-flex; gap: 4px; }
+.ca-pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--teamB); display: block; }
+.ca-pips i.on { background: var(--teamB); }
+.ca-pips.a i { border-color: var(--teamA); } .ca-pips.a i.on { background: var(--teamA); }
+.ca-hot { background: var(--ball); color: var(--ink); font-weight: 700; padding: 0 8px; border-radius: 999px; font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; animation: ca-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes ca-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+.ca-stage { border-radius: 8px; overflow: hidden; }
+.ca-svg { width: 100%; height: auto; display: block; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.ca-out { fill: var(--floor); }
+.ca-court { fill: var(--courtfill); }
+.ca-court.ca-faint { fill: #e7eef7; }
+.ca-line { fill: none; stroke: var(--line); stroke-width: 3; }
+.ca-dash { stroke: var(--court); stroke-width: 2; stroke-dasharray: 6 5; }
+.ca-dim { font-size: 12px; fill: var(--muted); }
+.ca-note { font-size: 12px; fill: var(--muted); font-family: "Source Sans 3", sans-serif; font-weight: 600; letter-spacing: 0.02em; }
+.ca-net { stroke: var(--net); stroke-width: 6; stroke-linecap: round; }
+.ca-post { fill: var(--net); }
+.ca-antenna { stroke: #e03131; stroke-width: 5; stroke-dasharray: 3 3; }
+.ca-hatch-bg { fill: #e7ddcd; } .ca-hatch-line { stroke: #cdbfa8; stroke-width: 4; }
+.ca-zone rect { transition: fill 0.4s; }
+.ca-z-hatch rect { stroke: #b9a98e; stroke-width: 1; stroke-dasharray: 4 3; }
+.ca-z-open rect { fill: #cfe0f4; stroke: var(--court); stroke-width: 2; animation: ca-flash 0.6s ease-in-out 3 alternate; }
+.ca-z-score rect { fill: #fbf0cc; stroke: var(--ball); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ca-z-scorehot rect { fill: #f8de8a; stroke: var(--ball); stroke-width: 2; }
+.ca-z-rule rect { fill: rgba(212, 82, 15, 0.13); }
+.ca-z-off rect { fill: transparent; }
+@keyframes ca-flash { from { fill: #cfe0f4; } to { fill: #9fc3ec; } }
+.ca-zlabel { font-size: 12px; fill: #5a4a30; font-family: "Source Sans 3", sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+.ca-z-open .ca-zlabel { fill: var(--court); }
+.ca-trail { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.75; }
+.ca-t-attack { stroke: var(--teamB); stroke-width: 3; stroke-dasharray: none; opacity: 0.9; }
+.ca-t-attackA { stroke: var(--teamA); stroke-width: 3; stroke-dasharray: none; opacity: 0.9; }
+.ca-t-serve { stroke-dasharray: 8 5; }
+.ca-t-set { stroke-dasharray: 2 4; stroke-linecap: round; stroke-width: 2.5; }
+.ca-shadow { fill: #000; }
+.ca-ball { fill: var(--ball); stroke: #8a6a00; stroke-width: 1.5; }
+.ca-burst { fill: none; stroke: var(--ball); stroke-width: 4; }
+.ca-p circle { stroke: #fff; stroke-width: 2.5; }
+.ca-rA circle { fill: var(--teamA); } .ca-rB circle { fill: var(--teamB); } .ca-rW circle { fill: var(--wait); } .ca-rC circle { fill: var(--coach); }
+.ca-plabel { fill: #fff; font-size: 14px; font-weight: 600; font-family: "Barlow Condensed", sans-serif; }
+.ca-callout rect { fill: var(--ink); }
+.ca-callout text { fill: #fff; font-size: 14px; font-family: "Barlow Condensed", sans-serif; font-weight: 600; letter-spacing: 0.03em; }
+.ca-cap { min-height: 3.3em; display: flex; align-items: flex-start; gap: 10px; font-size: 1.08rem; line-height: 1.4; }
+.ca-tag { flex: none; font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem; padding: 2px 9px; border-radius: 4px; background: var(--court); color: #fff; margin-top: 2px; }
+.ca-tag-E { background: #d4520f; } .ca-tag-A { background: #2b8a3e; } .ca-tag-T { background: #6741d9; } .ca-tag-G { background: #495057; }
+.ca-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ca-btn { font: inherit; font-size: 0.85rem; min-width: 44px; min-height: 36px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0 10px; }
+.ca-btn:hover { border-color: var(--court); }
+.ca-play { background: var(--court); color: #fff; border-color: var(--court); }
+.ca-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.ca-chip { font: inherit; font-size: 0.85rem; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; min-height: 32px; }
+.ca-chip[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ca-btn:focus-visible, .ca-chip:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+.ca-bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; cursor: pointer; }
+.ca-bar i { display: block; height: 100%; background: var(--court); width: 0; }
+.ca-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--muted); }
+.ca-legend li { display: flex; align-items: center; gap: 6px; }
+.ca-k { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.ca-k.kA { background: var(--teamA); } .ca-k.kB { background: var(--teamB); } .ca-k.kW { background: var(--wait); } .ca-k.kC { background: var(--coach); }
+.ca-k.kBall { background: var(--ball); border: 1.5px solid #8a6a00; width: 12px; height: 12px; }
+.ca-k.kAtk { width: 20px; height: 3px; border-radius: 0; background: var(--teamB); }
+.ca-k.kPass { width: 20px; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); }
+.ca-k.kHatch { border-radius: 2px; background: repeating-linear-gradient(45deg, #cdbfa8 0 3px, #e7ddcd 3px 7px); }
+.ca-k.kScore { border-radius: 2px; background: #fbf0cc; border: 1.5px dashed var(--ball); }
+.ca-k.kRule { border-radius: 2px; background: rgba(212, 82, 15, 0.2); }
+@media (max-width: 560px) {
+  .ca { padding: 10px; }
+  .ca-title { font-size: 1.25rem; }
+  .ca-cap { font-size: 0.98rem; min-height: 4.2em; }
+}
+@media (prefers-reduced-motion: reduce) { .ca-hot, .ca-z-open rect { animation: none; } }
+.ca-t-hidden { display: none; }
+.ca-noteline { font-size: 0.85rem; color: var(--muted); margin-top: -6px; }
+</style></head><body>
+<div class="dr-bar" role="group" aria-label="Choose a task card"><b>Watch the task card:</b><button class="dr-chip" data-id="t1" aria-pressed="false">Serve</button><button class="dr-chip" data-id="t2" aria-pressed="false">Forearm pass</button><button class="dr-chip" data-id="t3" aria-pressed="false">Overhead set</button><button class="dr-chip" data-id="t4" aria-pressed="false">Attack</button><button class="dr-chip" data-id="t5" aria-pressed="false">Tip and roll</button><button class="dr-chip" data-id="t6" aria-pressed="false">Block</button><button class="dr-chip" data-id="t7" aria-pressed="false">Dig</button></div>
+<div class="ca" id="drill"></div>
+<script>// Court animation engine. Coordinates are metres:
+// u = distance from the net (negative = left side, positive = right side), v = across the court.
+(function () {
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const S = 40; // px per metre
+  const LIFT = 0.32; // screen lift per metre of ball height
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function pathPoint(pts, t) {
+    if (pts.length === 1) return pts[0];
+    const seg = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      seg.push(d);
+      total += d;
+    }
+    if (total === 0) return pts[pts.length - 1];
+    let target = t * total;
+    for (let i = 0; i < seg.length; i++) {
+      if (target <= seg[i] || i === seg.length - 1) {
+        const f = seg[i] === 0 ? 1 : Math.min(1, target / seg[i]);
+        return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)];
+      }
+      target -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+
+  window.CourtAnim = function (root, G) {
+    const b = G.bounds; // {u0,u1,v0,v1}
+    const X = (u) => (u - b.u0) * S;
+    const Y = (v) => (v - b.v0) * S;
+    const W = (b.u1 - b.u0) * S;
+    const H = (b.v1 - b.v0) * S;
+    const TOP = 30; // room for ball height above the court
+
+    root.innerHTML = `
+      <div class="ca-head">
+        <div class="ca-title"><span class="ca-code">${G.code}</span><span>${G.name}</span></div>
+        <div class="ca-board" aria-live="off"></div>
+      </div>${G.note ? `<div class="ca-noteline">${G.note}</div>` : ""}
+      <div class="ca-stage"></div>
+      <div class="ca-cap" aria-live="polite"><span class="ca-tag"></span><span class="ca-text"></span></div>
+      <div class="ca-ctrl">
+        <button class="ca-btn ca-prev" aria-label="Previous step">&#9664;&#9664;</button>
+        <button class="ca-btn ca-play" aria-label="Play">&#9654;</button>
+        <button class="ca-btn ca-next" aria-label="Next step">&#9654;&#9654;</button>
+        <div class="ca-chips" role="tablist" aria-label="Scenes"></div>
+        <button class="ca-btn ca-speed" aria-label="Playback speed">1x</button>
+      </div>
+      <div class="ca-bar"><i></i></div>
+      <ul class="ca-legend"></ul>`;
+
+    const svg = el("svg", { viewBox: `0 ${-TOP} ${W} ${H + TOP}`, class: "ca-svg", role: "img", "aria-label": G.alt || G.name });
+    root.querySelector(".ca-stage").appendChild(svg);
+    const defs = el("defs", {}, svg);
+    const pat = el("pattern", { id: G.code + "hatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { width: 8, height: 8, class: "ca-hatch-bg" }, pat);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "ca-hatch-line" }, pat);
+
+    // Static court
+    const gFloor = el("g", {}, svg);
+    el("rect", { x: 0, y: -TOP, width: W, height: H + TOP, class: "ca-out" }, gFloor);
+    for (const c of G.courts) el("rect", { x: X(c.u0), y: Y(c.v0), width: (c.u1 - c.u0) * S, height: (c.v1 - c.v0) * S, class: c.faint ? "ca-court ca-faint" : "ca-court" }, gFloor);
+
+    const gZones = el("g", {}, svg);
+    const zoneEls = {};
+    for (const z of G.zones || []) {
+      const g = el("g", { class: "ca-zone" }, gZones);
+      const r = el("rect", { x: X(z.u0), y: Y(z.v0), width: (z.u1 - z.u0) * S, height: (z.v1 - z.v0) * S }, g);
+      const t = el("text", { x: X((z.u0 + z.u1) / 2), y: Y((z.v0 + z.v1) / 2) + 4, class: "ca-zlabel", "text-anchor": "middle" }, g);
+      zoneEls[z.id] = { g, r, t, z };
+    }
+
+    const gLines = el("g", {}, svg);
+    for (const c of G.courts) {
+      if (c.faint) continue;
+      el("rect", { x: X(c.u0), y: Y(c.v0), width: (c.u1 - c.u0) * S, height: (c.v1 - c.v0) * S, class: "ca-line" }, gLines);
+    }
+    for (const l of G.lines || []) {
+      el("line", { x1: X(l.u), y1: Y(l.v0), x2: X(l.u), y2: Y(l.v1), class: l.dash ? "ca-line ca-dash" : "ca-line" }, gLines);
+      if (l.label) el("text", { x: X(l.u), y: Y(l.v0) - 6, class: "ca-dim", "text-anchor": "middle" }, gLines).textContent = l.label;
+    }
+    // Net
+    el("line", { x1: X(0), y1: Y(G.net.v0), x2: X(0), y2: Y(G.net.v1), class: "ca-net" }, gLines);
+    for (const p of G.net.posts || []) el("circle", { cx: X(0), cy: Y(p), r: 5, class: "ca-post" }, gLines);
+    for (const a of G.net.antennas || []) {
+      el("line", { x1: X(0), y1: Y(a) - 9, x2: X(0), y2: Y(a) + 9, class: "ca-antenna" }, gLines);
+    }
+    for (const t of G.texts || []) el("text", { x: X(t.u), y: Y(t.v), class: "ca-note", "text-anchor": t.anchor || "middle" }, gLines).textContent = t.text;
+
+    const gTrail = el("g", {}, svg);
+    const trail = el("path", { class: "ca-trail" }, gTrail);
+    const burst = el("circle", { class: "ca-burst", r: 0 }, gTrail);
+    const gShadow = el("g", {}, svg);
+    const ballShadow = el("ellipse", { class: "ca-shadow", rx: 7, ry: 3.5 }, gShadow);
+    const gPlayers = el("g", {}, svg);
+    const pEls = {};
+    for (const p of G.players) {
+      const g = el("g", { class: "ca-p" }, gPlayers);
+      const c = el("circle", { r: 0.42 * S }, g);
+      const t = el("text", { "text-anchor": "middle", y: 5, class: "ca-plabel" }, g);
+      pEls[p.id] = { g, c, t };
+    }
+    const ball = el("circle", { class: "ca-ball", r: 7 }, svg);
+    const callout = el("g", { class: "ca-callout", opacity: 0 }, svg);
+    const coRect = el("rect", { rx: 6, height: 26 }, callout);
+    const coText = el("text", { y: 18, "text-anchor": "middle" }, callout);
+
+    // Build snapshots
+    const steps = G.steps;
+    const snaps = [];
+    let st = {
+      pos: Object.fromEntries(G.players.map((p) => [p.id, p.at])),
+      role: Object.fromEntries(G.players.map((p) => [p.id, p.role])),
+      ball: G.ballAt.slice(),
+      bh: 1,
+      board: Object.assign({}, G.board0),
+      zones: Object.fromEntries((G.zones || []).map((z) => [z.id, z.state])),
+    };
+    let tAcc = 0;
+    for (const s of steps) {
+      snaps.push({ t0: tAcc, st: JSON.parse(JSON.stringify(st)) });
+      const nx = JSON.parse(JSON.stringify(st));
+      if (s.moves) for (const id in s.moves) { const m = s.moves[id]; nx.pos[id] = Array.isArray(m[0]) ? m[m.length - 1] : m; }
+      if (s.roles) Object.assign(nx.role, s.roles);
+      if (s.ball) { nx.ball = s.ball.to; nx.bh = s.ball.endH != null ? s.ball.endH : 0.15; }
+      if (s.board) Object.assign(nx.board, s.board);
+      if (s.zones) Object.assign(nx.zones, s.zones);
+      st = nx;
+      tAcc += s.dur + (s.hold || 0);
+    }
+    const TOTAL = tAcc;
+
+    const sceneNames = G.scenes;
+    const chips = root.querySelector(".ca-chips");
+    const sceneStart = sceneNames.map((_, i) => steps.findIndex((s) => s.scene === i));
+    sceneNames.forEach((n, i) => {
+      const bt = document.createElement("button");
+      bt.className = "ca-chip";
+      bt.setAttribute("role", "tab");
+      bt.textContent = n;
+      bt.onclick = () => { seekStep(sceneStart[i]); };
+      chips.appendChild(bt);
+    });
+
+    const legend = root.querySelector(".ca-legend");
+    legend.innerHTML = (G.legend || []).map(([cls, label]) => `<li><span class="ca-k ${cls}"></span>${label}</li>`).join("");
+
+    const capTag = root.querySelector(".ca-tag");
+    const capText = root.querySelector(".ca-text");
+    const board = root.querySelector(".ca-board");
+    const barFill = root.querySelector(".ca-bar i");
+    let lastCap = -1, lastBoard = "";
+
+    function render(t) {
+      let i = 0;
+      while (i < snaps.length - 1 && snaps[i + 1].t0 <= t) i++;
+      const s = steps[i], sn = snaps[i].st, nx = i + 1 < snaps.length ? snaps[i + 1].st : null;
+      const local = Math.min(1, (t - snaps[i].t0) / s.dur);
+      const e = ease(local);
+      // players
+      for (const p of G.players) {
+        let pos = sn.pos[p.id];
+        if (s.moves && s.moves[p.id]) {
+          const m = s.moves[p.id];
+          const pts = [pos].concat(Array.isArray(m[0]) ? m : [m]);
+          const d0 = s.delay && s.delay[p.id] ? s.delay[p.id] : 0;
+          const lt = Math.max(0, Math.min(1, (local - d0) / (1 - d0)));
+          pos = pathPoint(pts, ease(lt));
+        }
+        const role = s.roles && local > 0.5 ? s.roles[p.id] || sn.role[p.id] : sn.role[p.id];
+        const pe = pEls[p.id];
+        pe.g.setAttribute("transform", `translate(${X(pos[0])},${Y(pos[1])})`);
+        pe.g.setAttribute("class", "ca-p ca-r" + role);
+        pe.t.textContent = (G.roleLabel && G.roleLabel[role]) != null ? G.roleLabel[role] : p.label || "";
+      }
+      // ball
+      let bu = sn.ball[0], bv = sn.ball[1], bhh = sn.bh;
+      if (s.ball) {
+        const f = s.ball.ease === false ? local : Math.min(1, local);
+        const from = sn.ball, to = s.ball.to;
+        const h0 = sn.bh, h1 = s.ball.endH != null ? s.ball.endH : 0.15;
+        bu = lerp(from[0], to[0], f);
+        bv = lerp(from[1], to[1], f);
+        bhh = lerp(h0, h1, f) + 4 * s.ball.h * f * (1 - f);
+        // trail
+        let d = "";
+        for (let k = 0; k <= 24; k++) {
+          const ff = (k / 24) * f;
+          const uu = lerp(from[0], to[0], ff), vv = lerp(from[1], to[1], ff);
+          const hh = lerp(h0, h1, ff) + 4 * s.ball.h * ff * (1 - ff);
+          d += (k ? "L" : "M") + X(uu).toFixed(1) + "," + (Y(vv) - hh * LIFT * S).toFixed(1);
+        }
+        trail.setAttribute("d", d);
+        trail.setAttribute("class", "ca-trail ca-t-" + (s.ball.kind || "pass"));
+      } else if (!s.keepTrail) trail.setAttribute("d", "");
+      ball.setAttribute("cx", X(bu));
+      ball.setAttribute("cy", Y(bv) - bhh * LIFT * S);
+      ball.setAttribute("r", 7 + bhh * 0.9);
+      ballShadow.setAttribute("cx", X(bu));
+      ballShadow.setAttribute("cy", Y(bv) + 2);
+      ballShadow.setAttribute("opacity", Math.max(0.15, 0.5 - bhh * 0.07));
+      // burst on landing
+      if (s.burst && local > 0.98) {
+        const into = t - snaps[i].t0 - s.dur;
+        const bt = Math.min(1, Math.max(0, into / Math.max(500, s.hold || 0)));
+        const at = s.ball.to;
+        burst.setAttribute("cx", X(at[0]));
+        burst.setAttribute("cy", Y(at[1]));
+        burst.setAttribute("r", 8 + bt * 26);
+        burst.setAttribute("opacity", 1 - bt);
+      } else burst.setAttribute("opacity", 0);
+      // zones
+      for (const id in zoneEls) {
+        const ze = zoneEls[id];
+        let state = sn.zones[id];
+        if (s.zones && s.zones[id] && local > 0.3) state = s.zones[id];
+        ze.g.setAttribute("class", "ca-zone ca-z-" + state);
+        const lbl = ze.z.labels && ze.z.labels[state];
+        ze.t.textContent = lbl || "";
+        if (state === "hatch") ze.r.setAttribute("fill", `url(#${G.code}hatch)`); else ze.r.removeAttribute("fill");
+      }
+      // callout
+      if (s.callout && local > 0.15) {
+        const [cu, cv, txt] = s.callout;
+        coText.textContent = txt;
+        const w = Math.max(60, txt.length * 8.2 + 20);
+        coRect.setAttribute("width", w);
+        coRect.setAttribute("x", -w / 2);
+        coText.setAttribute("x", 0);
+        callout.setAttribute("transform", `translate(${X(cu)},${Y(cv) - 50})`);
+        callout.setAttribute("opacity", Math.min(1, (local - 0.15) * 5));
+      } else callout.setAttribute("opacity", 0);
+      // caption + board
+      if (lastCap !== i) {
+        lastCap = i;
+        capTag.textContent = s.tag || "";
+        capTag.style.display = s.tag ? "" : "none";
+        capTag.className = "ca-tag" + (s.tag ? " ca-tag-" + s.tag[0] : "");
+        capText.textContent = s.cap;
+        chips.querySelectorAll(".ca-chip").forEach((c, k) => c.setAttribute("aria-selected", k === s.scene ? "true" : "false"));
+      }
+      const bd = (local > 0.85 && s.board ? Object.assign({}, sn.board, s.board) : sn.board);
+      const html = G.renderBoard(bd);
+      if (html !== lastBoard) { board.innerHTML = html; lastBoard = html; }
+      barFill.style.width = ((t / TOTAL) * 100).toFixed(2) + "%";
+    }
+
+    let t = 0, playing = false, speed = 1, last = 0;
+    const playBtn = root.querySelector(".ca-play");
+    function setPlaying(p) {
+      playing = p;
+      playBtn.innerHTML = p ? "&#10074;&#10074;" : "&#9654;";
+      playBtn.setAttribute("aria-label", p ? "Pause" : "Play");
+      if (p) { last = performance.now(); requestAnimationFrame(tick); }
+    }
+    function tick(now) {
+      if (!playing) return;
+      t += (now - last) * speed;
+      last = now;
+      if (t >= TOTAL) t = 0;
+      render(t);
+      requestAnimationFrame(tick);
+    }
+    function seekStep(k) {
+      k = Math.max(0, Math.min(steps.length - 1, k));
+      t = snaps[k].t0 + 1;
+      render(t);
+    }
+    function curStep() { let i = 0; while (i < snaps.length - 1 && snaps[i + 1].t0 <= t) i++; return i; }
+    playBtn.onclick = () => setPlaying(!playing);
+    root.querySelector(".ca-prev").onclick = () => { const i = curStep(); seekStep(t - snaps[i].t0 > 400 ? i : i - 1); };
+    root.querySelector(".ca-next").onclick = () => seekStep(curStep() + 1);
+    const spBtn = root.querySelector(".ca-speed");
+    spBtn.onclick = () => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 1.5 : 1; spBtn.textContent = speed + "x"; };
+    root.querySelector(".ca-bar").onclick = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); t = ((ev.clientX - r.left) / r.width) * TOTAL; render(t); };
+
+    // expose for capture tools
+    root._anim = { total: TOTAL, renderAt: (ms) => { t = ms; render(ms); }, setPlaying };
+    render(1);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce && !/[?&]paused/.test(location.search)) {
+      if ("IntersectionObserver" in window) {
+        let started = false;
+        new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting && !started) { started = true; setPlaying(true); } } }, { threshold: 0.3 }).observe(root);
+      } else setPlaying(true);
+    }
+  };
+})();
+
+window.GAME_T1 = (function () {
+  // Overhand serve task card (c1). Server on the left end line, hoops in receive zones 1, 6 and 5 on the right side.
+  // Right team faces the net (toward -u), so its right sideline is v = 0: zone 1 = top, 6 = middle, 5 = bottom.
+  const S0 = [-9.45, 6.5], S1 = [-10.45, 6.5], P = [-11.35, 4.7];
+  const hand = (p) => [p[0] + 0.2, p[1] - 0.25];
+  const H = { h1: [7.4, 1.6], h6: [7.4, 4.5], h5: [7.4, 7.4] };
+  const hoop = (id, c) => ({ id, u0: c[0] - 0.7, u1: c[0] + 0.7, v0: c[1] - 0.7, v1: c[1] + 0.7, state: "score", labels: { score: "Hoop 2", scorehot: "Hoop 2" } });
+  const pips = (n) => `<span class="ca-pips a">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>`;
+
+  // one rep = toss (ball back to the server and up) + serve
+  function rep(o) {
+    const at = o.from || S0;
+    const toss = { scene: o.scene, dur: 750, tag: o.tag, cap: o.cap, ball: { to: hand(at), h: o.first ? 0.9 : 1.4, endH: 2.6, kind: "hidden" } };
+    if (o.reset) toss.zones = { [o.reset]: "score" };
+    if (o.tossMoves) toss.moves = o.tossMoves;
+    const serve = {
+      scene: o.scene, dur: 1100, hold: 700, burst: true, tag: o.tag, cap: o.cap2 || o.cap,
+      ball: { to: o.to, h: o.h || 1.8, kind: "serve" }, board: o.board, callout: [o.to[0], o.to[1], o.res],
+    };
+    if (o.hit) serve.zones = { [o.hit]: "scorehot" };
+    if (o.moves) { serve.moves = o.moves; serve.delay = o.delay; }
+    return [toss, serve];
+  }
+
+  return {
+    code: "T1",
+    name: "Overhand serve (float and topspin)",
+    alt: "Animated top-down diagram of the overhand serve task card: a server serves 5 balls from behind the end line at hoops in receive zones 1, 6 and 5. A hoop scores 2 and any other ball in court scores 1. After scoring 8 of 10 the server moves back 1 m and adds topspin for a bonus point per ball.",
+    bounds: { u0: -12.0, u1: 10.6, v0: -1.4, v1: 9.8 },
+    courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
+    net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
+    lines: [
+      { u: -3, v0: 0, v1: 9 },
+      { u: 3, v0: 0, v1: 9 },
+      { u: -10, v0: 5.5, v1: 7.9, dash: true },
+    ],
+    zones: [hoop("h1", H.h1), hoop("h6", H.h6), hoop("h5", H.h5)],
+    texts: [
+      { u: -4.5, v: -0.65, text: "SERVING SIDE" },
+      { u: 4.5, v: -0.65, text: "TARGET SIDE" },
+      { u: -10, v: 8.45, text: "1 m back" },
+      { u: 9.2, v: 1.75, text: "Zone 1", anchor: "start" },
+      { u: 9.2, v: 4.65, text: "Zone 6", anchor: "start" },
+      { u: 9.2, v: 7.55, text: "Zone 5", anchor: "start" },
+    ],
+    players: [
+      { id: "S", role: "A", at: S0 },
+      { id: "P", role: "C", at: P },
+    ],
+    roleLabel: { A: "S", C: "P" },
+    ballAt: hand(S0),
+    board0: { round: 1, n: 0, s: 0, spin: 0, best: 0, hot: "" },
+    renderBoard: (bd) =>
+      `<span class="bd">Serves ${pips(bd.n)}</span>` +
+      `<span class="bd">Score <b>${bd.s}</b> / 10</span>` +
+      (bd.round > 1 ? `<span class="bd">Spin <b>+${bd.spin}</b></span>` : "") +
+      (bd.best ? `<span class="bd">Best <b>${bd.best}</b> / 10</span>` : "") +
+      (bd.hot ? `<span class="ca-hot">${bd.hot}</span>` : ""),
+    scenes: ["1. Set-up", "2. Five serves", "3. Move back 1 m"],
+    legend: [
+      ["kA", "Server (S)"], ["kC", "Partner (P) watches one cue"], ["kBall", "Ball"],
+      ["kPass", "Serve"], ["kScore", "Hoop = 2 (any other ball in court = 1)"],
+    ],
+    steps: [
+      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "Serve 5 balls at the hoops in receive zones 1, 6 and 5. Hoop = 2, in court = 1. A partner watches one cue from the card." },
+
+      ...rep({ scene: 1, first: true, tag: "B · Balance", cap: "Set-up: non-hitting foot forward, hips and shoulders turned. Toss in front of the hitting shoulder.",
+        cap2: "Set-up: non-hitting foot forward, hips and shoulders turned. Serve 1 drops in the zone 6 hoop: 2.",
+        to: H.h6, hit: "h6", res: "Hoop: 2", board: { n: 1, s: 2 } }),
+      ...rep({ scene: 1, reset: "h6", tag: "C · Coordination chain", cap: "Impact point: contact in front of the hitting shoulder at full reach, so legs, hips, trunk and arm add speed in order.",
+        cap2: "Impact point: contact at full reach, in front of the hitting shoulder. Serve 2 lands in court: 1.",
+        to: [4.4, 7.1], res: "In court: 1", board: { n: 2, s: 3 } }),
+      ...rep({ scene: 1, tag: "S · Stability", cap: "Contact surface for the float: firm, flat heel of the hand. A stable surface sends the ball with no spin.",
+        cap2: "Float: firm, flat heel of the hand, no spin. Serve 3 hits the zone 1 hoop: 2.",
+        to: H.h1, hit: "h1", res: "Hoop: 2", board: { n: 3, s: 5 } }),
+      ...rep({ scene: 1, reset: "h1", tag: "I · Inertia", cap: "Recovery: your body keeps moving forward after contact. Use it to step into the court to your base.",
+        cap2: "Recovery: use your forward momentum to step into the court. Serve 4 hits the zone 5 hoop: 2.",
+        to: H.h5, hit: "h5", res: "Hoop: 2", board: { n: 4, s: 7 }, moves: { S: [-7.6, 6.1] }, delay: { S: 0.4 } }),
+      ...rep({ scene: 1, reset: "h5", tag: "", cap: "Serve 5.", tossMoves: { S: S0 },
+        cap2: "Serve 5 lands in court: 1. The server scores 8 out of a possible 10.",
+        to: [3.8, 2.5], res: "In court: 1", board: { n: 5, s: 8 } }),
+
+      { scene: 2, dur: 1600, hold: 1000, tag: "Progression", cap: "Score 8 or more: move back 1 m. Now add topspin for a bonus point on each ball.",
+        moves: { S: S1 }, ball: { to: hand(S1), h: 1.2, endH: 1, kind: "hidden" },
+        board: { round: 2, n: 0, s: 0, spin: 0, best: 8, hot: "Round 2: 1 m back" }, callout: [S1[0] + 0.7, S1[1] - 0.6, "1 m back"] },
+      ...rep({ scene: 2, from: S1, tag: "C · Coordination chain", cap: "Hitting zone for topspin: open hand wraps over the ball and the wrist snaps over the top.",
+        cap2: "Topspin: the wrist snap is the last link of the chain. The ball dips into the zone 1 hoop: 2 + 1 spin bonus.",
+        to: H.h1, h: 2.1, hit: "h1", res: "Hoop + spin: 3", board: { n: 1, s: 2, spin: 1 } }),
+      ...rep({ scene: 2, from: S1, reset: "h1", tag: "B · Balance", cap: "From further back, keep the staggered stance and the toss in front of the hitting shoulder.",
+        cap2: "The toss drifts behind the head, balance goes, and the serve hits the net: 0.",
+        to: [-0.35, 4.6], h: 1.0, res: "Net: 0", board: { n: 2 } }),
+      ...rep({ scene: 2, from: S1, tag: "", cap: "Serve 3, topspin again.",
+        cap2: "Serve 3 lands in court with topspin: 1 + 1 spin bonus.",
+        to: [5.6, 6.0], h: 2.0, res: "In court + spin: 2", board: { n: 3, s: 3, spin: 2 } }),
+
+      { scene: 2, dur: 1100, hold: 2400, tag: "What do you score?", cap: "Best score from 5 serves (max 10, plus spin bonus). Two serves left in round 2; the best round counts." },
+    ],
+  };
+})();
+
+window.GAME_T2 = (function () {
+  // Forearm pass task card (c2). Partner serves from the left end line; the passer receives on the right side.
+  // Right team faces the net (toward -u), so its right sideline is v = 0. Setter spot: 2 m off the net, 3 m from the right sideline.
+  const SV = [-9.5, 3.2], BASE = [6.3, 4.6], SPOT = [2.0, 3.0];
+  const hand = [SV[0] + 0.2, SV[1] - 0.2];
+  const pips = (n) => `<b>${n}</b> / 10`;
+
+  // one rep = (ball back to the server) + serve to the passer + pass
+  function rep(o) {
+    const out = [];
+    if (!o.first) out.push({ scene: 1, dur: 700, tag: o.tag, cap: o.cap, ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: { P: BASE }, zones: { hoop: "score" } });
+    out.push({ scene: 1, dur: o.sdur || 1150, tag: o.tag, cap: o.cap, ball: { to: o.recv, h: o.sh || 2.4, endH: 0.7, kind: "serve" }, moves: { P: o.recv }, delay: { P: 0.15 } });
+    const pass = { scene: 1, dur: 1000, hold: 900, burst: true, tag: o.tag, cap: o.cap2, ball: { to: o.to, h: o.ph || 2.2 }, board: o.board, callout: [o.to[0], o.to[1], o.res] };
+    if (o.hit) pass.zones = { hoop: "scorehot" };
+    out.push(pass);
+    return out;
+  }
+
+  return {
+    code: "T2",
+    name: "Forearm pass (serve receive and free ball)",
+    alt: "Animated top-down diagram of the forearm pass task card: a partner serves 10 balls from the far end line and the passer passes to a hoop at the setter spot, 2 m off the net and 3 m from the right sideline. A pass into the hoop scores 2, a settable pass in front of the 3 m line scores 1.",
+    bounds: { u0: -11.0, u1: 10.2, v0: -1.4, v1: 9.8 },
+    courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
+    net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
+    lines: [
+      { u: -3, v0: 0, v1: 9 },
+      { u: 3, v0: 0, v1: 9, label: "3 m" },
+    ],
+    zones: [
+      { id: "front", u0: 0, u1: 3, v0: 0, v1: 9, state: "rule", labels: { rule: "Settable = 1" } },
+      { id: "hoop", u0: SPOT[0] - 0.7, u1: SPOT[0] + 0.7, v0: SPOT[1] - 0.7, v1: SPOT[1] + 0.7, state: "score", labels: { score: "Hoop 2", scorehot: "Hoop 2" } },
+    ],
+    texts: [
+      { u: -4.5, v: -0.65, text: "PARTNER SERVES" },
+      { u: 6.0, v: -0.65, text: "PASSER'S SIDE (RIGHT SIDELINE ALONG THIS EDGE)" },
+    ],
+    players: [
+      { id: "S", role: "C", at: SV },
+      { id: "P", role: "A", at: BASE },
+    ],
+    roleLabel: { A: "P", C: "S" },
+    ballAt: hand,
+    board0: { n: 0, s: 0 },
+    renderBoard: (bd) =>
+      `<span class="bd">Serves ${pips(bd.n)}</span>` +
+      `<span class="bd">Score <b>${bd.s}</b> / 20</span>`,
+    scenes: ["1. Set-up", "2. Serve and pass", "3. Score"],
+    legend: [
+      ["kA", "Passer (P)"], ["kC", "Partner serves (S)"], ["kBall", "Ball"], ["kPass", "Serve or pass"],
+      ["kScore", "Hoop at the setter spot = 2"], ["kRule", "Settable pass in front of the 3 m line = 1"],
+    ],
+    steps: [
+      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "Partner serves 10. Pass to the hoop at the setter spot, 2 m off the net and 3 m from the right sideline. Hoop = 2, settable in front of the 3 m line = 1.",
+        callout: [SPOT[0], SPOT[1] - 0.2, "Setter spot"] },
+
+      ...rep({ first: true, tag: "B · Balance", cap: "Recovery: back to your base, low, weight on the balls of the feet as the server tosses.",
+        cap2: "A low centre of mass over a wide base lets you move any way. Pass 1 lands in the hoop: 2.",
+        recv: BASE, to: SPOT, hit: true, res: "Hoop: 2", board: { n: 1, s: 2 } }),
+      ...rep({ tag: "I · Inertia", cap: "Set-up: read the server's shoulder and toss. Move early and stop before contact.",
+        cap2: "Only the platform angle decides where the ball goes. Settable in front of the 3 m line, but not in the hoop: 1.",
+        recv: [7.4, 7.2], to: [1.7, 6.5], res: "Settable: 1", board: { n: 2, s: 3 } }),
+      ...rep({ tag: "O · Opposite force", cap: "Impact point: forearms above the wrists, in front of the hips. Tilt the platform toward the setter.",
+        cap2: "The ball rebounds at about the angle it came in, so the tilt aims it. Into the hoop: 2.",
+        recv: [5.1, 1.8], to: SPOT, hit: true, res: "Hoop: 2", board: { n: 3, s: 5 } }),
+      ...rep({ tag: "S · Stability", cap: "Contact surface: thumbs together, elbows locked, one flat platform.",
+        cap2: "Elbows bend and the thumbs split, so the rebound is a guess. Off target: 0.",
+        recv: [6.1, 5.4], to: [4.6, 9.5], ph: 1.6, res: "Off target: 0", board: { n: 4 } }),
+      ...rep({ tag: "M · Momentum", cap: "Hitting zone against a hard serve: absorb with the legs, no arm swing.",
+        cap2: "Letting the platform give takes speed off the ball. Pass 5 drops in the hoop: 2.",
+        recv: [6.8, 3.4], sdur: 900, sh: 1.5, to: SPOT, hit: true, res: "Hoop: 2", board: { n: 5, s: 7 } }),
+
+      { scene: 2, dur: 1200, hold: 900, cap: "Serves 6 to 10 run the same way. This passer adds 6 more points.",
+        ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: { P: BASE }, zones: { hoop: "score" }, board: { n: 10, s: 13 }, callout: [SPOT[0], SPOT[1] - 0.2, "13 / 20"] },
+      { scene: 2, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Points from 10 serves (max 20). Write it down, then swap: the passer serves and the partner passes." },
+    ],
+  };
+})();
+
+window.GAME_T3 = (function () {
+  // Overhead set task card (c3). Right half of a full court. The right team faces the net (toward -u),
+  // so its right sideline is v = 0: the back set goes to the right antenna (top), the front set to the left antenna (bottom).
+  const BASE = [4.9, 2.0], SET = [1.3, 3.1], PASSER = [6.3, 5.8];
+  const FH = [1.7, 8.0], BH = [1.7, 1.0];
+  const hand = [PASSER[0] - 0.2, PASSER[1] - 0.2];
+  const hoop = (id, c, lbl) => ({ id, u0: c[0] - 0.7, u1: c[0] + 0.7, v0: c[1] - 0.7, v1: c[1] + 0.7, state: "score", labels: { score: lbl, scorehot: lbl } });
+
+  // one rep = (ball back to the passer) + pass to the setter + set
+  function rep(o) {
+    const out = [];
+    if (!o.first) out.push({ scene: o.scene, dur: 600, tag: o.tag, cap: o.cap, ball: { to: hand, h: 1.2, endH: 1, kind: "hidden" }, zones: { fh: "score", bh: "score" }, moves: o.backMoves });
+    out.push({ scene: o.scene, dur: 1000, tag: o.tag, cap: o.cap, ball: { to: o.at || SET, h: 1.6, endH: 1.8 }, moves: { S: o.at || SET }, delay: o.first ? undefined : { S: 0.1 } });
+    const set = { scene: o.scene, dur: 1100, hold: 900, burst: true, tag: o.tag, cap: o.cap2, ball: { to: o.to, h: o.h || 2.2, kind: "set" }, board: o.board, callout: [o.to[0], o.to[1], o.res] };
+    if (o.hit) set.zones = { [o.hit]: "scorehot" };
+    out.push(set);
+    return out;
+  }
+
+  return {
+    code: "T3",
+    name: "Overhead set (front and back)",
+    alt: "Animated top-down diagram of the overhead set task card on one half court: a partner passes 10 balls to the setter at the right-front target zone. The setter sets 5 front sets to a hoop at the left antenna (1 point) and 5 back sets to a hoop at the right antenna (2 points).",
+    bounds: { u0: -9.6, u1: 10.4, v0: -1.4, v1: 10.1 },
+    courts: [
+      { u0: 0, u1: 9, v0: 0, v1: 9 },
+      { u0: -9, u1: 0, v0: 0, v1: 9, faint: true },
+    ],
+    net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
+    lines: [],
+    zones: [hoop("fh", FH, "1 pt"), hoop("bh", BH, "2 pts")],
+    texts: [
+      { u: 4.5, v: -0.65, text: "RIGHT SIDELINE" },
+      { u: 4.5, v: 9.65, text: "LEFT SIDELINE" },
+      { u: 2.6, v: 1.15, text: "Back-set hoop", anchor: "start" },
+      { u: 2.6, v: 8.15, text: "Front-set hoop", anchor: "start" },
+      { u: -4.5, v: 4.4, text: "A second pair runs the same task" },
+      { u: -4.5, v: 4.9, text: "on this half, facing the other way" },
+    ],
+    players: [
+      { id: "S", role: "A", at: BASE },
+      { id: "P", role: "C", at: PASSER },
+    ],
+    roleLabel: { A: "S", C: "P" },
+    ballAt: hand,
+    board0: { n: 0, s: 0, kind: "Front sets" },
+    renderBoard: (bd) =>
+      `<span class="bd">Sets <b>${bd.n}</b> / 10</span>` +
+      `<span class="bd"><b>${bd.kind}</b></span>` +
+      `<span class="bd">Score <b>${bd.s}</b> / 15</span>`,
+    scenes: ["1. Set-up", "2. Front sets", "3. Back sets", "4. Score"],
+    legend: [
+      ["kA", "Setter (S)"], ["kC", "Partner passes (P)"], ["kBall", "Ball"], ["kPass", "Pass or set"],
+      ["kScore", "Hoops at the antennas: front = 1, back = 2"],
+    ],
+    steps: [
+      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "The passer sends 10 balls. The setter sets 5 front and 5 back to a hoop at each antenna. Front hoop = 1, back hoop = 2." },
+
+      ...rep({ scene: 1, first: true, tag: "I · Inertia", cap: "Recovery: release to the target zone, right front, as soon as you read the pass is coming to you.",
+        cap2: "Arriving early means you are stopped and balanced before the ball comes. Front set into the hoop: 1.",
+        to: FH, hit: "fh", res: "Front hoop: 1", board: { n: 1, s: 1 } }),
+      ...rep({ scene: 1, tag: "B · Balance", cap: "Set-up: feet under the ball, right foot slightly forward, hips square to the target.",
+        at: [1.8, 3.7], backMoves: { S: SET },
+        cap2: "The pass is off and the setter reaches instead of moving the feet. The set falls short: 0.",
+        to: [1.6, 6.3], h: 1.8, res: "Short: 0", board: { n: 2 } }),
+      ...rep({ scene: 1, tag: "E · Elastic energy", cap: "Contact surface: finger pads in a triangle, wrists bent back.",
+        backMoves: { S: SET },
+        cap2: "Bent wrists and fingers load like springs and give the energy back. Into the front hoop: 1.",
+        to: FH, hit: "fh", res: "Front hoop: 1", board: { n: 3, s: 2 } }),
+
+      { scene: 2, dur: 1000, hold: 900, tag: "", cap: "Sets 4 and 5: one more lands in the front hoop. Now 5 back sets to the hoop at the right antenna: worth 2.",
+        ball: { to: hand, h: 1.2, endH: 1, kind: "hidden" }, zones: { fh: "score" }, board: { n: 5, s: 3, kind: "Back sets" }, callout: [BH[0], BH[1], "Back hoop: 2"] },
+      ...rep({ scene: 2, first: true, tag: "C · Coordination chain", cap: "Hitting zone for the back set: legs then arms extend in order. Arch the hips, thumbs push back.",
+        cap2: "Each link adds force over a longer contact. Back set into the hoop: 2.",
+        to: BH, h: 1.8, hit: "bh", res: "Back hoop: 2", board: { n: 6, s: 5 } }),
+      ...rep({ scene: 2, tag: "S · Stability", cap: "Impact point: above the forehead, ball in front of the face.",
+        cap2: "Contact in line with the eyes keeps both hands equal, so the ball leaves without spin. Back hoop: 2.",
+        to: BH, h: 1.8, hit: "bh", res: "Back hoop: 2", board: { n: 7, s: 7 } }),
+
+      { scene: 3, dur: 1100, hold: 900, cap: "Back sets 8 to 10: one more lands in the hoop.",
+        ball: { to: hand, h: 1.2, endH: 1, kind: "hidden" }, zones: { bh: "score" }, board: { n: 10, s: 9 }, callout: [BH[0], BH[1], "9 / 15"] },
+      { scene: 3, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Points from 10 sets (max 15). Write it down, then swap: the setter passes and the partner sets." },
+    ],
+  };
+})();
+
+window.GAME_T4 = (function () {
+  // Attack approach and arm swing task card (c4). Hitter and setter on the left side; targets in the back third of the right side.
+  // Left team faces +u, so its right sideline is v = 9: setter 3 m in from it, hitter attacks from left front (top).
+  const SETTER = [-0.9, 6.0], START = [-4.6, 0.5], BALL = [-1.0, 1.4];
+  const HIT = [BALL[0] - 0.35, BALL[1] + 0.05];
+  const LINE = [8.2, 0.8], CROSS = [8.2, 8.2];
+  const toss = [SETTER[0] + 0.15, SETTER[1] - 0.2];
+  const hoop = (id, c) => ({ id, u0: c[0] - 0.7, u1: c[0] + 0.7, v0: c[1] - 0.7, v1: c[1] + 0.7, state: "score", labels: { score: "Hoop 3", scorehot: "Hoop 3" } });
+
+  // one rep = (ball back to the setter, hitter back to the start) + set with approach + attack
+  function rep(o) {
+    const out = [];
+    if (!o.first) out.push({ scene: 1, dur: 800, tag: o.tag, cap: o.cap, ball: { to: toss, h: 1.4, endH: 1.8, kind: "hidden" }, moves: { H: START }, zones: { line: "score", cross: "score" } });
+    out.push({ scene: 1, dur: 1000, tag: o.tag, cap: o.cap, ball: { to: BALL, h: 1.8, endH: 2.4, kind: "set" }, moves: { H: [[-3.3, 0.85], HIT] } });
+    const atk = { scene: 1, dur: 560, hold: 1000, burst: true, tag: o.tag, cap: o.cap2, ball: { to: o.to, h: 0.1, kind: "attackA" }, board: o.board, callout: [o.to[0], o.to[1], o.res] };
+    if (o.hit) atk.zones = { [o.hit]: "scorehot" };
+    if (o.moves) { atk.moves = o.moves; atk.delay = o.delay; }
+    out.push(atk);
+    return out;
+  }
+
+  return {
+    code: "T4",
+    name: "Attack approach and arm swing",
+    alt: "Animated top-down diagram of the attack task card: a setter sets 10 balls and the hitter approaches from left front and attacks to the back third of the other court. The back third scores 1 and a hoop in either back corner scores 3. The goal is 7 of 10 attacks in the back third.",
+    bounds: { u0: -6.6, u1: 10.6, v0: -1.4, v1: 9.8 },
+    courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
+    net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
+    lines: [
+      { u: -3, v0: 0, v1: 9, label: "3 m" },
+      { u: 3, v0: 0, v1: 9 },
+    ],
+    zones: [
+      { id: "back", u0: 6, u1: 9, v0: 0, v1: 9, state: "rule", labels: { rule: "Back third = 1" } },
+      hoop("line", LINE), hoop("cross", CROSS),
+    ],
+    texts: [
+      { u: -3.0, v: -0.65, text: "HITTER AND SETTER" },
+      { u: 4.5, v: -0.65, text: "TARGET SIDE" },
+    ],
+    players: [
+      { id: "H", role: "A", at: START },
+      { id: "S", role: "C", at: SETTER },
+    ],
+    roleLabel: { A: "H", C: "S" },
+    ballAt: toss,
+    board0: { n: 0, bt: 0, s: 0, hot: "" },
+    renderBoard: (bd) =>
+      `<span class="bd">Attacks <b>${bd.n}</b> / 10</span>` +
+      `<span class="bd">Back third <b>${bd.bt}</b> (goal 7)</span>` +
+      `<span class="bd">Score <b>${bd.s}</b> / 30</span>` +
+      (bd.hot ? `<span class="ca-hot">${bd.hot}</span>` : ""),
+    scenes: ["1. Set-up", "2. Ten attacks", "3. Goal"],
+    legend: [
+      ["kA", "Hitter (H)"], ["kC", "Setter (S)"], ["kBall", "Ball"], ["kPass", "Set"],
+      ['kAtk" style="background:var(--teamA)', "Attack"],
+      ["kRule", "Back third = 1"], ["kScore", "Corner hoop = 3"],
+    ],
+    steps: [
+      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "The setter sets 10 balls. Hit to the back third: back third = 1, hoop in a corner = 3. Goal: 7 of 10 in the back third." },
+
+      ...rep({ first: true, tag: "M · Momentum", cap: "Set-up: left-right-left approach, slow to fast. Both arms swing back on the last two steps.",
+        cap2: "The quick last two steps turn approach speed into jump height. Deep into the back third: 1.",
+        to: [7.3, 2.8], res: "Back third: 1", board: { n: 1, bt: 1, s: 1 } }),
+      ...rep({ tag: "C · Coordination chain", cap: "Hitting zone: bow-and-arrow draw, high elbow. Then shoulder, elbow and wrist whip through in order.",
+        cap2: "Each segment adds speed. Down the line into the corner hoop: 3.",
+        to: LINE, hit: "line", res: "Hoop: 3", board: { n: 2, bt: 2, s: 4 } }),
+      ...rep({ tag: "B · Balance", cap: "Impact point: at the top of your reach, in front of the hitting shoulder.",
+        cap2: "Here the ball drifts behind the head, so the hitter can't hit down. It sails long: 0.",
+        to: [10.0, 2.6], res: "Out: 0", board: { n: 3 } }),
+      ...rep({ tag: "S · Stability", cap: "Contact surface: firm, open hand that wraps over the top of the ball.",
+        cap2: "A stable hand passes force cleanly and adds topspin, so the ball drops in. Cross-court hoop: 3.",
+        to: CROSS, hit: "cross", res: "Hoop: 3", board: { n: 4, bt: 3, s: 7 } }),
+      ...rep({ tag: "O · Opposite force", cap: "Recovery: land on two feet, knees bent, then back off the net to cover.",
+        cap2: "Two feet and bent knees spread the landing force. Back third: 1, and the hitter backs off to cover.",
+        to: [7.0, 6.9], res: "Back third: 1", board: { n: 5, bt: 4, s: 8 }, moves: { H: [-2.9, 2.3] }, delay: { H: 0.35 } }),
+
+      { scene: 2, dur: 1300, hold: 900, cap: "Attacks 6 to 10: four more land in the back third, one of them in a hoop.",
+        ball: { to: toss, h: 1.4, endH: 1.8, kind: "hidden" }, moves: { H: START }, board: { n: 10, bt: 8, s: 14, hot: "Goal reached: 8 of 10" }, callout: [7.5, 6.4, "8 in the back third"] },
+      { scene: 2, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Points from 10 attacks (max 30). Goal: 7 of 10 in the back third. Then swap roles." },
+    ],
+  };
+})();
+
+// T5 Tip and roll shot: task-card assessment animation. Hitter (performer, blue A) on the left, partners (green C) set and block.
+(function () {
+  // Task-card styles (jumping blocker, green and blue attack trails, 2-point and hit zones). Injected here so engine.js and style.css stay untouched.
+  if (typeof document !== "undefined" && !document.getElementById("t5-extra-css")) {
+    const s = document.createElement("style");
+    s.id = "t5-extra-css";
+    s.textContent =
+      ".ca .ca-t-attackC{stroke:var(--coach);stroke-width:3;stroke-dasharray:none;opacity:.9}" +
+      ".ca .ca-rJ circle{fill:var(--teamA);stroke:var(--ball);stroke-width:5;r:20px}" +
+      ".ca .ca-rK circle{fill:var(--coach);stroke:var(--ball);stroke-width:5;r:20px}" +
+      ".ca .ca-z-hit rect{fill:#f2b705;stroke:#9a7400;stroke-width:2.5}" +
+      ".ca .ca-k.kAtkA{width:20px;height:3px;border-radius:0;background:var(--teamA)}" +
+      ".ca .ca-k.kAtkC{width:20px;height:3px;border-radius:0;background:var(--coach)}" +
+      ".ca .ca-k.kJumpC{background:var(--coach);box-shadow:0 0 0 3px var(--ball)}" +
+      ".ca .ca-k.kJumpA{background:var(--teamA);box-shadow:0 0 0 3px var(--ball)}" +
+      ".ca .ca-k.kTwo{border-radius:2px;background:#f8de8a;border:2px solid var(--ball)}";
+    document.head.appendChild(s);
+  }
+
+  const START = [-4.3, 0.9]; // hitter's approach start
+  const SETTER = [-0.7, 3.7];
+  const BLOCK = [0.55, 1.05]; // blocker's base, an elbow's length from the net
+  const two = { scorehot: "Hoop = 2", hit: "Hoop = 2" };
+  const twoC = { scorehot: "Corner = 2", hit: "Corner = 2" };
+
+  window.GAME_T5 = {
+    code: "T5",
+    name: "Tip and roll shot",
+    alt: "Animated top-down diagram of the tip and roll shot assessment task on half a volleyball court: a partner sets 10 balls, the hitter alternates tips and roll shots against a partner blocker. A tip onto the hoop in front of the 3 m line scores 2, a roll into the back corner scores 2, any other ball in court scores 1 and a blocked ball scores 0, out of a maximum of 20.",
+    bounds: { u0: -5.4, u1: 9.9, v0: -1.25, v1: 5.9 },
+    courts: [
+      { u0: -9, u1: 9, v0: 0, v1: 4.5 },
+      { u0: -9, u1: 9, v0: 4.5, v1: 9, faint: true },
+    ],
+    net: { v0: -0.9, v1: 9.5, posts: [-0.9], antennas: [0, 4.5] },
+    lines: [
+      { u: -3, v0: 0, v1: 4.5, label: "3 m" },
+      { u: 3, v0: 0, v1: 4.5, label: "3 m" },
+    ],
+    zones: [
+      { id: "hoop", u0: 1.1, u1: 2.8, v0: 2.3, v1: 3.7, state: "scorehot", labels: two },
+      { id: "corner", u0: 6.6, u1: 9, v0: 2.4, v1: 4.5, state: "scorehot", labels: twoC },
+    ],
+    texts: [
+      { u: -2.7, v: -0.65, text: "HITTER'S SIDE" },
+      { u: 4.5, v: -0.65, text: "TARGET SIDE: ANY OTHER BALL IN COURT = 1" },
+      { u: -2.7, v: 5.45, text: "A second group works on this half" },
+      { u: 4.5, v: 5.45, text: "(antenna splits the net)" },
+    ],
+    players: [
+      { id: "H", role: "A", at: START, label: "H" },
+      { id: "S", role: "C", at: SETTER, label: "S" },
+      { id: "BL", role: "C", at: BLOCK, label: "B" },
+    ],
+    ballAt: SETTER,
+    board0: { n: 0, sc: 0, type: "" },
+    renderBoard: (bd) =>
+      `<span class="bd">Shot <b>${bd.n}</b> / 10${bd.type ? " &middot; " + bd.type : ""}</span>` +
+      `<span class="bd">Score <b>${bd.sc}</b> / 20</span>`,
+    scenes: ["1. Set-up", "2. Tip and roll", "3. Blocked or in", "4. What do you score?"],
+    legend: [
+      ["kA", "Hitter doing the task (H)"], ["kC", "Partners: setter (S) and blocker (B)"], ["kJumpC", "Blocker jumping"],
+      ["kBall", "Ball"], ["kAtkA", "Tip or roll"], ["kAtkC", "Blocked ball"], ["kPass", "Set"], ["kTwo", "Target: lands here = 2"],
+    ],
+    steps: [
+      // 1. Set-up
+      { scene: 0, dur: 2200, hold: 1300, cap: "Assessment task: a partner sets 10 balls. The hitter alternates tip, roll, tip, roll against a partner blocker." },
+      { scene: 0, dur: 900, hold: 2600, tag: "What do you score?", cap: "Tip onto the hoop in front of the 3 m line = 2. Roll into the back corner = 2. Any other ball in court = 1. Blocked = 0." },
+      // 2. Tip and roll. Shot 1: tip onto the hoop.
+      { scene: 1, dur: 1000, tag: "I · Inertia", cap: "Shot 1, a tip. Same approach and arm draw as a full swing, so the blocker can't read it.",
+        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 1, type: "Tip" } },
+      { scene: 1, dur: 200, tag: "S · Stability", cap: "Stiff fingertips push the ball up and over the block onto the hoop: 2 points.", roles: { BL: "K" } },
+      { scene: 1, dur: 750, hold: 1300, burst: true, tag: "S · Stability", cap: "Stiff fingertips push the ball up and over the block onto the hoop: 2 points.",
+        ball: { to: [2.15, 2.65], h: 0.6, kind: "attackA" }, zones: { hoop: "hit" }, board: { sc: 2 }, callout: [4.5, 2.75, "Hoop = 2"] },
+      { scene: 1, dur: 1100, tag: "O · Opposite force", cap: "Land on two feet with bent knees, then cover. Back out for shot 2, a roll.",
+        roles: { BL: "C" }, moves: { H: START }, zones: { hoop: "scorehot" }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
+      // Shot 2: roll into the corner.
+      { scene: 1, dur: 1000, cap: "Shot 2, a roll. The approach looks the same again.",
+        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 2, type: "Roll" } },
+      { scene: 1, dur: 200, tag: "M · Momentum", cap: "Open hand under the ball and a slow arm: less momentum, lifted over the block into the deep corner. 2 points.", roles: { BL: "K" } },
+      { scene: 1, dur: 1300, hold: 1300, burst: true, tag: "M · Momentum", cap: "Open hand under the ball and a slow arm: less momentum, lifted over the block into the deep corner. 2 points.",
+        ball: { to: [8.0, 3.05], h: 1.5, kind: "attackA" }, zones: { corner: "hit" }, board: { sc: 4 }, callout: [5.0, 3.75, "Corner = 2"] },
+      // 3. Blocked or in. Shot 3: tip into the block.
+      { scene: 2, dur: 1000, cap: "Shot 3, a tip. This set is tight to the net.",
+        roles: { BL: "C" }, zones: { corner: "scorehot" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
+      { scene: 2, dur: 1000, cap: "Shot 3, a tip. This set is tight to the net.",
+        ball: { to: [-0.55, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-0.9, 1.05]] }, board: { n: 3, type: "Tip" } },
+      { scene: 2, dur: 200, tag: "B · Balance", cap: "The hitter lets the ball drop and tips it straight into the blocker's hands...", roles: { BL: "K" } },
+      { scene: 2, dur: 350, tag: "B · Balance", cap: "The hitter lets the ball drop and tips it straight into the blocker's hands...",
+        ball: { to: [0.05, 1.05], h: 0.1, endH: 2.7, kind: "attackA" } },
+      { scene: 2, dur: 500, hold: 1400, burst: true, tag: "B · Balance", cap: "...blocked: 0 points. Contact high and in front, over the block's hands.",
+        ball: { to: [-2.1, 3.2], h: 0.3, kind: "attackC" }, callout: [-2.5, 3.2, "Blocked = 0"] },
+      // Shot 4: roll short of the corner.
+      { scene: 2, dur: 1000, cap: "Shot 4, a roll.",
+        roles: { BL: "C" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
+      { scene: 2, dur: 1000, cap: "Shot 4, a roll.",
+        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 4, type: "Roll" } },
+      { scene: 2, dur: 200, cap: "It clears the block but lands short of the corner. Any other ball in court: 1 point.", roles: { BL: "K" } },
+      { scene: 2, dur: 1250, hold: 1400, burst: true, cap: "It clears the block but lands short of the corner. Any other ball in court: 1 point.",
+        ball: { to: [5.0, 1.7], h: 1.4, kind: "attackA" }, board: { sc: 5 }, callout: [5.0, 1.7, "In court = 1"] },
+      // 4. What do you score?
+      { scene: 3, dur: 1200, hold: 3300, tag: "What do you score?", cap: "After all 10 shots: 14 / 20. Count the points from 10 shots (max 20) and write the total down.",
+        roles: { BL: "C" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" }, board: { n: 10, type: "", sc: 14 }, callout: [-2.6, 3.0, "Score 14 / 20"] },
+    ],
+  };
+})();
+
+// T6 Block: task-card assessment animation. Partner (green C) tosses and hits on the left, the blocker (performer, blue A) blocks on the right.
+(function () {
+  // Task-card styles (jumping blocker, green and blue attack trails, 2-point and hit zones). Injected here so engine.js and style.css stay untouched.
+  if (typeof document !== "undefined" && !document.getElementById("t6-extra-css")) {
+    const s = document.createElement("style");
+    s.id = "t6-extra-css";
+    s.textContent =
+      ".ca .ca-t-attackC{stroke:var(--coach);stroke-width:3;stroke-dasharray:none;opacity:.9}" +
+      ".ca .ca-rJ circle{fill:var(--teamA);stroke:var(--ball);stroke-width:5;r:20px}" +
+      ".ca .ca-z-hit rect{fill:#f2b705;stroke:#9a7400;stroke-width:2.5}" +
+      ".ca .ca-k.kAtkA{width:20px;height:3px;border-radius:0;background:var(--teamA)}" +
+      ".ca .ca-k.kAtkC{width:20px;height:3px;border-radius:0;background:var(--coach)}" +
+      ".ca .ca-k.kJumpA{background:var(--teamA);box-shadow:0 0 0 3px var(--ball)}" +
+      ".ca .ca-k.kTwo{border-radius:2px;background:#f8de8a;border:2px solid var(--ball)}";
+    document.head.appendChild(s);
+  }
+
+  const P = [-1.3, 0.8]; // partner tosses and hits from here
+  const NET = [0.55, 0.85]; // blocker's base, an elbow's length from the net
+  const OFF = [2.2, 1.7]; // blocker off the net after landing
+  const TOP = [0.05, 0.85]; // ball over the net at the block
+
+  window.GAME_T6 = {
+    code: "T6",
+    name: "Block",
+    alt: "Animated top-down diagram of the block assessment task on half a volleyball court: a partner tosses 5 balls over the net and then hits 5 standing attacks. A block that lands on the partner's side in front of the 3 m line scores 1 and on the hoop scores 2, out of a maximum of 20, with a goal of touching 7 of 10.",
+    bounds: { u0: -9.6, u1: 3.8, v0: -1.25, v1: 5.9 },
+    courts: [
+      { u0: -9, u1: 9, v0: 0, v1: 4.5 },
+      { u0: -9, u1: 9, v0: 4.5, v1: 9, faint: true },
+    ],
+    net: { v0: -0.9, v1: 9.5, posts: [-0.9], antennas: [0, 4.5] },
+    lines: [
+      { u: -3, v0: 0, v1: 4.5, label: "3 m" },
+      { u: 3, v0: 0, v1: 4.5, label: "3 m" },
+    ],
+    zones: [
+      { id: "front", u0: -3, u1: 0, v0: 0, v1: 4.5, state: "score", labels: {} },
+      { id: "hoop", u0: -2.7, u1: -1.1, v0: 2.4, v1: 3.7, state: "scorehot", labels: { scorehot: "Hoop = 2", hit: "Hoop = 2" } },
+    ],
+    texts: [
+      { u: -6.0, v: -0.65, text: "PARTNER'S SIDE" },
+      { u: -1.5, v: -0.65, text: "FRONT ZONE = 1" },
+      { u: 1.9, v: -0.65, text: "BLOCKER" },
+      { u: -6.3, v: 3.75, text: "Lands deep = 0" },
+      { u: -6.3, v: 4.2, text: "(still counts as a touch)" },
+      { u: -4.8, v: 5.45, text: "A second pair works on this half" },
+    ],
+    players: [
+      { id: "P", role: "C", at: P, label: "H" },
+      { id: "BL", role: "A", at: OFF, label: "B" },
+    ],
+    ballAt: P,
+    board0: { n: 0, t: 0, sc: 0 },
+    renderBoard: (bd) =>
+      `<span class="bd">Ball <b>${bd.n}</b> / 10</span>` +
+      `<span class="bd">Touched <b>${bd.t}</b> / 10 (goal 7)</span>` +
+      `<span class="bd">Score <b>${bd.sc}</b> / 20</span>`,
+    scenes: ["1. Set-up", "2. Tosses", "3. Standing attacks", "4. What do you score?"],
+    legend: [
+      ["kA", "Blocker doing the task (B)"], ["kC", "Partner who tosses and hits (H)"], ["kJumpA", "Blocker jumping"],
+      ["kBall", "Ball"], ["kAtkC", "Partner's attack"], ["kAtkA", "Blocked ball"], ["kPass", "Toss"],
+      ["kScore", "Front zone: block lands here = 1"], ["kTwo", "Hoop: block lands here = 2"],
+    ],
+    steps: [
+      // 1. Set-up
+      { scene: 0, dur: 2200, hold: 900, cap: "Assessment task: a partner tosses 5 balls over the net, then hits 5 standing attacks. The blocker tries to block every ball." },
+      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "The block lands on the partner's side in front of the 3 m line = 1, on the hoop = 2. Goal: touch 7 of 10." },
+      // 2. Tosses. Ball 1: onto the hoop.
+      { scene: 1, dur: 1000, hold: 500, tag: "B · Balance", cap: "Ball 1. An elbow's length from the net, hands up at shoulder height, weight on the balls of the feet.",
+        moves: { BL: NET }, board: { n: 1 } },
+      { scene: 1, dur: 1000, cap: "The partner tosses the ball tight over the net. The blocker jumps to meet it...",
+        ball: { to: TOP, h: 1.0, endH: 2.7 }, roles: { BL: "J" } },
+      { scene: 1, dur: 600, hold: 1400, burst: true, tag: "S · Stability", cap: "...with big, firm hands, fingers spread, thumbs up. The ball rebounds down onto the hoop: 2 points.",
+        ball: { to: [-1.6, 2.9], h: 0.3, kind: "attackA" }, moves: { BL: [0.4, 0.85] }, zones: { hoop: "hit" }, board: { t: 1, sc: 2 }, callout: [-4.3, 3.0, "Hoop = 2"] },
+      { scene: 1, dur: 1100, tag: "O · Opposite force", cap: "Land on two feet, turn toward the ball and get off the net. Both legs share the landing force.",
+        roles: { BL: "A" }, moves: { BL: OFF }, zones: { hoop: "scorehot" }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" } },
+      // Ball 2: front zone.
+      { scene: 1, dur: 700, cap: "Ball 2, another toss.", moves: { BL: NET }, board: { n: 2 } },
+      { scene: 1, dur: 1000, cap: "Ball 2, another toss.", ball: { to: TOP, h: 1.0, endH: 2.7 }, roles: { BL: "J" } },
+      { scene: 1, dur: 600, hold: 1400, burst: true, cap: "The block lands in front of the 3 m line but misses the hoop: 1 point.",
+        ball: { to: [-2.4, 1.6], h: 0.3, kind: "attackA" }, moves: { BL: [0.4, 0.85] }, zones: { front: "hit" }, board: { t: 2, sc: 3 }, callout: [-4.6, 2.0, "Front = 1"] },
+      { scene: 1, dur: 1100, hold: 600, cap: "Balls 3 to 5 are tosses too. After 5 tosses: 4 touched, 6 points.",
+        roles: { BL: "A" }, moves: { BL: OFF }, zones: { front: "score" }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" }, board: { n: 5, t: 4, sc: 6 } },
+      // 3. Standing attacks. Ball 6: touched but deep.
+      { scene: 2, dur: 900, cap: "Ball 6: now a standing attack. Eyes: ball, setter, ball, hitter.", moves: { BL: NET }, board: { n: 6 } },
+      { scene: 2, dur: 700, cap: "Ball 6: now a standing attack. Eyes: ball, setter, ball, hitter.", ball: { to: [-0.95, 0.85], h: 0.5, endH: 2.4, kind: "set" } },
+      { scene: 2, dur: 200, tag: "I · Inertia", cap: "The blocker jumps at the hitter's contact, straight up with no drift into the net...", roles: { BL: "J" } },
+      { scene: 2, dur: 300, tag: "I · Inertia", cap: "The blocker jumps at the hitter's contact, straight up with no drift into the net...",
+        ball: { to: TOP, h: 0.1, endH: 2.7, kind: "attackC" } },
+      { scene: 2, dur: 800, hold: 1400, burst: true, cap: "...and gets a touch, but the ball flies behind the 3 m line: 0 points. It still counts toward the goal of 7 touches.",
+        ball: { to: [-6.6, 1.2], h: 0.6, kind: "attackA" }, board: { t: 5 }, callout: [-6.6, 1.2, "Touch, deep = 0"] },
+      // Ball 7: onto the hoop.
+      { scene: 2, dur: 1000, cap: "Ball 7. Land, get off the net, then back to the block position.",
+        roles: { BL: "A" }, moves: { BL: [[1.6, 1.4], NET] }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" }, board: { n: 7 } },
+      { scene: 2, dur: 700, cap: "Ball 7. Land, get off the net, then back to the block position.", ball: { to: [-0.95, 0.85], h: 0.5, endH: 2.4, kind: "set" } },
+      { scene: 2, dur: 200, tag: "M · Momentum", cap: "Press the hands over the net and angle them toward the middle: the rebound goes down and in. Hoop: 2 points.", roles: { BL: "J" } },
+      { scene: 2, dur: 300, tag: "M · Momentum", cap: "Press the hands over the net and angle them toward the middle: the rebound goes down and in. Hoop: 2 points.",
+        ball: { to: TOP, h: 0.1, endH: 2.7, kind: "attackC" } },
+      { scene: 2, dur: 600, hold: 1400, burst: true, tag: "M · Momentum", cap: "Press the hands over the net and angle them toward the middle: the rebound goes down and in. Hoop: 2 points.",
+        ball: { to: [-1.7, 3.2], h: 0.3, kind: "attackA" }, moves: { BL: [0.4, 0.85] }, zones: { hoop: "hit" }, board: { t: 6, sc: 8 }, callout: [-4.3, 3.0, "Hoop = 2"] },
+      // 4. What do you score?
+      { scene: 3, dur: 1200, hold: 2700, tag: "What do you score?", cap: "After all 10 balls: 13 / 20, and 8 of 10 touched, so the goal of 7 is met. Write down the points from 10 attacks (max 20).",
+        roles: { BL: "A" }, moves: { BL: OFF }, zones: { hoop: "scorehot" }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" },
+        board: { n: 10, t: 8, sc: 13 }, callout: [-4.6, 3.0, "Score 13 / 20"] },
+    ],
+  };
+})();
+
+// T7 Dig and overhead save: task-card assessment animation. Partner (green C) attacks from the left, the digger (performer, blue A) defends on the right.
+(function () {
+  // Task-card styles (green attack trail, 2-point and hit zones). Injected here so engine.js and style.css stay untouched.
+  if (typeof document !== "undefined" && !document.getElementById("t7-extra-css")) {
+    const s = document.createElement("style");
+    s.id = "t7-extra-css";
+    s.textContent =
+      ".ca .ca-t-attackC{stroke:var(--coach);stroke-width:3;stroke-dasharray:none;opacity:.9}" +
+      ".ca .ca-z-hit rect{fill:#f2b705;stroke:#9a7400;stroke-width:2.5}" +
+      ".ca .ca-k.kAtkC{width:20px;height:3px;border-radius:0;background:var(--coach)}" +
+      ".ca .ca-k.kTwo{border-radius:2px;background:#f8de8a;border:2px solid var(--ball)}";
+    document.head.appendChild(s);
+  }
+
+  const SWING = [-4.4, 2.2]; // partner swings from behind the 3 m line
+  const TIPAT = [-1.1, 1.6]; // partner tips from near the net
+  const BASE = [7.0, 2.25]; // digger's defensive base
+  const two = { scorehot: "Middle = 2", hit: "Middle = 2" };
+
+  window.GAME_T7 = {
+    code: "T7",
+    name: "Dig and overhead save",
+    alt: "Animated top-down diagram of the dig and overhead save assessment task on half a volleyball court: a partner attacks 10 balls, 5 swings from behind the 3 m line and 5 tips. A dig that stays up scores 1 and a dig high to the middle scores 2, out of a maximum of 20.",
+    bounds: { u0: -5.4, u1: 9.9, v0: -1.25, v1: 5.9 },
+    courts: [
+      { u0: -9, u1: 9, v0: 0, v1: 4.5 },
+      { u0: -9, u1: 9, v0: 4.5, v1: 9, faint: true },
+    ],
+    net: { v0: -0.9, v1: 9.5, posts: [-0.9], antennas: [0, 4.5] },
+    lines: [
+      { u: -3, v0: 0, v1: 4.5, label: "3 m" },
+      { u: 3, v0: 0, v1: 4.5, label: "3 m" },
+    ],
+    zones: [{ id: "mid", u0: 3.0, u1: 6.0, v0: 1.2, v1: 3.3, state: "scorehot", labels: two }],
+    texts: [
+      { u: -2.7, v: -0.65, text: "PARTNER'S SIDE" },
+      { u: 4.5, v: -0.65, text: "DIGGER'S SIDE: DIG STAYS UP = 1" },
+      { u: -2.7, v: 5.45, text: "A second pair works on this half" },
+      { u: 4.5, v: 5.45, text: "(antenna splits the net)" },
+    ],
+    players: [
+      { id: "P", role: "C", at: SWING, label: "H" },
+      { id: "D", role: "A", at: BASE, label: "D" },
+    ],
+    ballAt: SWING,
+    board0: { n: 0, sc: 0, type: "" },
+    renderBoard: (bd) =>
+      `<span class="bd">Attack <b>${bd.n}</b> / 10${bd.type ? " &middot; " + bd.type : ""}</span>` +
+      `<span class="bd">Score <b>${bd.sc}</b> / 20</span>`,
+    scenes: ["1. Set-up", "2. Swings", "3. Tips", "4. What do you score?"],
+    legend: [
+      ["kA", "Digger doing the task (D)"], ["kC", "Partner who attacks (H)"], ["kBall", "Ball"],
+      ["kAtkC", "Swing or tip"], ["kPass", "Dig or toss"], ["kTwo", "Dug high to here = 2"],
+    ],
+    steps: [
+      // 1. Set-up
+      { scene: 0, dur: 2200, hold: 800, cap: "Assessment task: a partner attacks 10 balls, 5 swings from behind the 3 m line, then 5 tips. The digger starts at a defensive base." },
+      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "A dig that stays up = 1. A dig high to the middle of the court = 2." },
+      // 2. Swings. Attack 1: dug to the middle.
+      { scene: 1, dur: 800, tag: "I · Inertia", cap: "Attack 1, a swing. Eyes on the hitter's arm, hand, then ball. Stop and be still as the hitter contacts...",
+        ball: { to: [-4.05, 2.25], h: 0.5, endH: 2.4, kind: "set" }, board: { n: 1, type: "Swing" } },
+      { scene: 1, dur: 650, hold: 250, tag: "I · Inertia", cap: "Attack 1, a swing. Eyes on the hitter's arm, hand, then ball. Stop and be still as the hitter contacts...",
+        ball: { to: BASE, h: 0.1, endH: 0.7, kind: "attackC" } },
+      { scene: 1, dur: 1400, hold: 1300, burst: true, tag: "M · Momentum", cap: "...then give with the arms and legs to take speed off the ball. Dug high to the middle: 2 points.",
+        ball: { to: [4.2, 2.8], h: 3.2, kind: "pass" }, zones: { mid: "hit" }, board: { sc: 2 }, callout: [4.5, 4.95, "Middle = 2"] },
+      // Attack 2: overhead save that stays up.
+      { scene: 1, dur: 900, cap: "Attack 2, a swing at head height.",
+        ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, zones: { mid: "scorehot" }, board: { n: 2 } },
+      { scene: 1, dur: 800, cap: "Attack 2, a swing at head height.", ball: { to: [-4.05, 2.25], h: 0.5, endH: 2.4, kind: "set" } },
+      { scene: 1, dur: 650, hold: 250, tag: "S · Stability", cap: "Too high for a platform: hands together, palms up, locked for an overhead save...",
+        ball: { to: BASE, h: 0.1, endH: 1.9, kind: "attackC" } },
+      { scene: 1, dur: 1300, hold: 1300, burst: true, tag: "S · Stability", cap: "...the ball stays up but goes wide of the middle: 1 point.",
+        ball: { to: [7.9, 4.0], h: 2.4, kind: "pass" }, board: { sc: 3 }, callout: [7.0, 4.15, "Stays up = 1"] },
+      // 3. Tips. Attack 6: tip dug to the middle.
+      { scene: 2, dur: 1300, hold: 700, cap: "After 5 swings: 7 points. For the 5 tips the partner moves up to the net.",
+        ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, moves: { P: TIPAT }, board: { n: 5, sc: 7, type: "" } },
+      { scene: 2, dur: 800, cap: "Attack 6, a tip. The digger is still at contact, then moves.",
+        ball: { to: [-0.75, 1.65], h: 0.5, endH: 2.4, kind: "set" }, board: { n: 6, type: "Tip" } },
+      { scene: 2, dur: 1000, tag: "O · Opposite force", cap: "Get the ball in front of the body, between the knees, so it rebounds up and forward...",
+        ball: { to: [1.8, 3.4], h: 0.6, endH: 0.7, kind: "attackC" }, moves: { D: [1.8, 3.4] }, delay: { D: 0.15 } },
+      { scene: 2, dur: 1300, hold: 1200, burst: true, tag: "O · Opposite force", cap: "...and high to the middle: 2 points.",
+        ball: { to: [4.7, 2.8], h: 3.0, kind: "pass" }, zones: { mid: "hit" }, board: { sc: 9 }, callout: [4.5, 4.95, "Middle = 2"] },
+      // Attack 7: tip that is not kept up.
+      { scene: 2, dur: 1000, tag: "B · Balance", cap: "Back to a low, wide defensive base before every attack.",
+        moves: { D: BASE }, ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, zones: { mid: "scorehot" }, board: { n: 7 } },
+      { scene: 2, dur: 800, cap: "Attack 7, a tip short to the corner.", ball: { to: [-0.75, 1.65], h: 0.5, endH: 2.4, kind: "set" } },
+      { scene: 2, dur: 1000, hold: 1300, burst: true, cap: "The digger is late and the ball hits the floor: 0 points.",
+        ball: { to: [1.4, 1.3], h: 0.6, kind: "attackC" }, moves: { D: [2.6, 1.9] }, delay: { D: 0.15 }, callout: [1.6, 3.75, "Floor = 0"] },
+      // 4. What do you score?
+      { scene: 3, dur: 1200, hold: 2400, tag: "What do you score?", cap: "After all 10 attacks: 14 / 20. Write down the points from 10 attacks (max 20).",
+        moves: { D: BASE, P: SWING }, ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, board: { n: 10, sc: 14, type: "" }, callout: [-1.9, 3.95, "Score 14 / 20"] },
+    ],
+  };
+})();
+
+window.GAME_T1.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T2.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T3.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T4.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T5.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T6.note = "Example run: the scores shown are for illustration, not player data.";
+window.GAME_T7.note = "Example run: the scores shown are for illustration, not player data.";
+{
+  const root=document.getElementById("drill");
+  const chips=[...document.querySelectorAll(".dr-chip")];
+  function show(id){
+    if(root._anim) root._anim.setPlaying(false);
+    chips.forEach(c=>c.setAttribute("aria-pressed", c.dataset.id===id?"true":"false"));
+    CourtAnim(root, window["GAME_"+id.toUpperCase()]);
+  }
+  chips.forEach(c=>c.addEventListener("click",()=>show(c.dataset.id)));
+  const start=(location.hash||"").replace("#","");
+  show(chips.some(c=>c.dataset.id===start)?start:"t1");
+}
+</script></body></html>

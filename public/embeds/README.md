@@ -5,7 +5,7 @@ Self-contained pages embedded on https://sites.google.com/view/smashball-to-trip
 https://matthewloweng.github.io/smashball-coach/embeds/<file>.html
 
 - g1, g1b, g2, g3, g3b, g4: animated court diagrams of the games
-- t1-t7: animated task-card drills (example scores, not player data)
+- t1-t7: animated task-card drills (example scores, not player data); drills: all seven in one tabbed embed
 - fix-my-game, level-finder: coach tools
 - course-matrix, frameworks: Rationale page graphics
 
