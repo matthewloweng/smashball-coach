@@ -394,20 +394,28 @@
 
 window.GAME_G3 = (function () {
   const BLUE = "#1f5aa6", ORANGE = "#d4520f", EMPTY = "#b9c4d2";
-  const base = {
-    O1: [-1.2, 4.5], O2: [-6.0, 2.2], O3: [-6.0, 6.8],
-    B1: [1.2, 4.5], B2: [5.8, 2.2], B3: [5.8, 6.8],
-  };
+  // Three-back serve receive: all three players pass from a line across the back.
+  // "Right" is each team's right while facing the net:
+  //  - Orange (left side, u < 0) faces +u, so its right is the bottom of the screen (high v):
+  //    left = v 1.8 (top), middle = v 4.5, right = v 7.2 (bottom). Its setter target is near [-2.0, 6.0].
+  //  - Blue (right side, u > 0) faces -u, so its right is the top of the screen (low v):
+  //    right = v 1.8 (top), middle = v 4.5, left = v 7.2 (bottom). Its setter target is [2.0, 3.0].
+  // The right player also serves (right back). Clockwise rotation: right -> middle -> left -> right (server).
+  const OL = [-5.8, 1.8], OM = [-6.2, 4.5], OR = [-5.8, 7.2];
+  const BR = [5.8, 1.8], BM = [6.2, 4.5], BLf = [5.8, 7.2];
+  const TGT_B = [2.0, 3.0];
   const FEED = [0.8, -0.85];
   const pips = (t) =>
     `<span class="ca-pips">${[0, 1, 2].map((k) => {
       const c = t[k] === "A" ? BLUE : t[k] === "B" ? ORANGE : EMPTY;
       return `<i style="border-color:${c};${t[k] ? "background:" + c : ""}"></i>`;
     }).join("")}</span>`;
+  // Triple 1 line-ups. Orange: O1 right (serves first), O2 middle, O3 left. Blue: B1 right, B2 middle, B3 left.
+  const base1 = { O1: OR, O2: OM, O3: OL, B1: BR, B2: BM, B3: BLf };
   return {
     code: "G3",
     name: "3v3 Triples with adaptation scoring",
-    alt: "Animated top-down diagram of 3v3 Triples on a full volleyball court: back-row attacks only, a serve rally followed by a free ball from the feeder at the net post to the team that lost it and then one to the other team, every ball worth 1 point, clockwise rotation when a team wins back the serve, and the adaptation rules for leading and trailing teams.",
+    alt: "Animated top-down diagram of 3v3 Triples on a full volleyball court: all three players pass from a line across the back, the right player sets a perfect pass and the closest player sets a drifted one, back-row attacks only, a serve rally followed by a free ball from the feeder at the net post to the team that lost it and then one to the other team, every ball worth 1 point, clockwise rotation when a team wins back the serve, and the adaptation rules for leading and trailing teams.",
     bounds: { u0: -11.9, u1: 11.9, v0: -1.6, v1: 10.2 },
     courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
     net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
@@ -424,18 +432,20 @@ window.GAME_G3 = (function () {
     texts: [
       { u: -6.0, v: -0.65, text: "ORANGE TEAM" },
       { u: 6.0, v: -0.65, text: "BLUE TEAM" },
+      { u: -8.3, v: 1.95, text: "Left" }, { u: -8.3, v: 4.65, text: "Middle" }, { u: -8.3, v: 7.35, text: "Right" },
+      { u: 8.3, v: 1.95, text: "Right" }, { u: 8.3, v: 4.65, text: "Middle" }, { u: 8.3, v: 7.35, text: "Left" },
     ],
     players: [
-      { id: "O1", role: "B", at: base.O1, label: "1" },
-      { id: "O2", role: "B", at: base.O2, label: "2" },
-      { id: "O3", role: "B", at: [-9.7, 6.8], label: "3" },
-      { id: "B1", role: "A", at: base.B1, label: "1" },
-      { id: "B2", role: "A", at: base.B2, label: "2" },
-      { id: "B3", role: "A", at: base.B3, label: "3" },
+      { id: "O1", role: "B", at: [-9.7, 7.2], label: "1" },
+      { id: "O2", role: "B", at: OM, label: "2" },
+      { id: "O3", role: "B", at: OL, label: "3" },
+      { id: "B1", role: "A", at: BR, label: "1" },
+      { id: "B2", role: "A", at: BM, label: "2" },
+      { id: "B3", role: "A", at: BLf, label: "3" },
       { id: "F", role: "C", at: FEED },
     ],
     roleLabel: { C: "F" },
-    ballAt: [-9.7, 6.8],
+    ballAt: [-9.7, 7.2],
     board0: { a: 0, b: 0, t: [], hot: "" },
     renderBoard: (bd) =>
       `<span class="bd"><span style="color:${ORANGE};font-weight:700">Orange</span> <b>${bd.b}</b> - <b>${bd.a}</b> <span style="color:${BLUE};font-weight:700">Blue</span>&nbsp;(to 9)</span>` +
@@ -448,61 +458,62 @@ window.GAME_G3 = (function () {
     ],
     steps: [
       // 1. Set-up
-      { scene: 0, dur: 2200, hold: 800, tag: "R · Representation", cap: "3v3 on a full 9 m court. Back-row attacks only: every attack, even a tip, takes off from behind the 3 m line." },
-      // 2. One triple: serve rally
-      { scene: 1, dur: 1300, cap: "Ball 1 of the triple: orange serves.", ball: { to: [5.6, 6.3], h: 3.4, endH: 0.7, kind: "serve" }, moves: { B3: [5.6, 6.3] } },
-      { scene: 1, dur: 950, cap: "Blue passes to the front player...", ball: { to: [1.3, 4.6], h: 1.6, endH: 1.8 }, moves: { B1: [1.3, 4.6], O3: base.O3 } },
-      { scene: 1, dur: 1000, cap: "...who sets high and off the net, so the hitter can take off behind the 3 m line.", ball: { to: [3.9, 2.4], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { B2: [[6.6, 2.5], [4.25, 2.45]], O1: [-0.6, 2.6], O2: [-6.2, 3.0], O3: [-5.2, 5.6] } },
-      { scene: 1, dur: 560, hold: 1150, burst: true, tag: "E · Exaggeration", cap: "Back-row kill into the deep corner: ball 1 to blue. Three players must cover all 9 m.",
-        ball: { to: [-7.9, 8.2], h: 0.1, kind: "attackA" }, board: { a: 1, t: ["A"] }, callout: [-7.9, 8.2, "Ball 1: blue"] },
-      // free ball 1
-      { scene: 1, dur: 800, hold: 700, cap: "Ball 2: a player from the waiting team, at the net post, feeds the team that lost that rally.",
-        ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base), callout: [FEED[0] + 1.9, FEED[1] + 0.35, "Feeder"] },
-      { scene: 1, dur: 1400, tag: "E · Exaggeration", cap: "Free ball to orange. Every ball is played out and worth 1 point.", ball: { to: [-5.6, 3.4], h: 3, endH: 0.7 }, moves: { O2: [-5.6, 3.4] } },
-      { scene: 1, dur: 950, cap: "Orange passes to its front player...", ball: { to: [-1.3, 4.6], h: 1.6, endH: 1.8 }, moves: { O1: [-1.3, 4.6] } },
-      { scene: 1, dur: 1000, hold: 1800, tag: "T · Tactics: force", cap: "...who sets the back-row hitter. How high should the set be so the hitter has time to approach?",
-        ball: { to: [-3.9, 6.6], h: 1.6, endH: 2.4, kind: "set" }, moves: { O3: [[-6.7, 6.7], [-4.25, 6.65]], O1: [-1.1, 3.2], B1: [0.6, 6.4], B2: [5.6, 3.6], B3: [5.6, 6.4] } },
+      { scene: 0, dur: 2200, hold: 1100, tag: "R · Representation", cap: "3v3 on a full court, back-row attacks only. No setter waits at the net: all three players pass from a line across the back." },
+      // 2. One triple: serve rally (perfect pass, right player sets, middle attacks)
+      { scene: 1, dur: 1300, cap: "Ball 1 of the triple: orange serves. Blue's middle player passes...", ball: { to: [6.0, 4.4], h: 3.4, endH: 0.7, kind: "serve" }, moves: { B2: [6.0, 4.4] } },
+      { scene: 1, dur: 1000, cap: "...a perfect pass, so the right player releases and sets, like a real setter.", ball: { to: TGT_B, h: 1.6, endH: 1.8 },
+        moves: { B1: [[4.2, 2.4], TGT_B], O1: OR }, callout: [TGT_B[0] + 1.0, TGT_B[1], "Right player sets"] },
+      { scene: 1, dur: 1000, cap: "The setter chooses the hitter. Usually it is the middle player.", ball: { to: [3.9, 4.8], h: 1.6, endH: 2.4, kind: "set" },
+        moves: { B2: [[6.7, 4.7], [4.25, 4.85]] } },
+      { scene: 1, dur: 560, hold: 1150, burst: true, tag: "E · Exaggeration", cap: "Back-row kill into the space in front of the defenders: ball 1 to blue. Three players must cover all 9 m.",
+        ball: { to: [-3.4, 7.4], h: 0.1, kind: "attackA" }, board: { a: 1, t: ["A"] }, callout: [-3.4, 7.4, "Ball 1: blue"] },
+      // free ball 1 to orange, with a drifted pass
+      { scene: 1, dur: 800, hold: 700, cap: "Ball 2: a waiting-team player at the net post feeds a free ball to the team that lost that rally.",
+        ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base1), callout: [FEED[0] + 1.9, FEED[1] + 0.35, "Feeder"] },
+      { scene: 1, dur: 1400, tag: "E · Exaggeration", cap: "Free ball to orange. Every ball is played out and worth 1 point.", ball: { to: [-6.0, 4.4], h: 3, endH: 0.7 }, moves: { O2: [-6.0, 4.4] } },
+      { scene: 1, dur: 1000, hold: 700, cap: "The pass drifts left, so the closest player calls it and sets. A perfect pass would go to the right player.", ball: { to: [-3.7, 2.0], h: 1.6, endH: 1.8 },
+        moves: { O3: [-3.7, 2.0], O1: [-4.6, 6.6] }, delay: { O1: 0.1 }, callout: [-3.7, 2.0, "Mine!"] },
+      { scene: 1, dur: 1000, hold: 1700, tag: "T · Tactics: force", cap: "Someone else attacks. How high should the set be so a back-row hitter has time to approach?",
+        ball: { to: [-3.9, 5.6], h: 1.8, endH: 2.4, kind: "set" }, moves: { O2: [[-6.7, 5.0], [-4.25, 5.65]], O1: [-6.0, 7.4] } },
       { scene: 1, dur: 560, hold: 1150, burst: true, cap: "High enough to approach and swing from behind the 3 m line. Kill: ball 2 to orange.",
-        ball: { to: [6.8, 1.0], h: 0.1, kind: "attack" }, board: { b: 1, t: ["A", "B"] }, callout: [6.8, 1.0, "Ball 2: orange"] },
-      // free ball 2
-      { scene: 1, dur: 800, cap: "Ball 3: now a free ball to the other team.", ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base) },
-      { scene: 1, dur: 1400, cap: "Every triple gives both teams a free-ball attack.", ball: { to: [5.4, 3.2], h: 3, endH: 0.7 }, moves: { B2: [5.4, 3.2] } },
-      { scene: 1, dur: 950, cap: "Blue passes...", ball: { to: [1.3, 4.4], h: 1.6, endH: 1.8 }, moves: { B1: [1.3, 4.4] } },
-      { scene: 1, dur: 1000, cap: "...sets high and off the net...", ball: { to: [3.9, 6.7], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { B3: [[6.6, 6.9], [4.25, 6.75]], B1: [1.1, 3.2], O1: [-0.6, 6.5], O2: [-5.0, 3.8], O3: [-6.2, 7.0] } },
-      { scene: 1, dur: 560, hold: 1150, burst: true, cap: "...and kills from the back row. Blue wins the triple 2-1.",
-        ball: { to: [-6.8, 1.2], h: 0.1, kind: "attackA" }, board: { a: 2, t: ["A", "B", "A"] }, callout: [-6.8, 1.2, "Ball 3: blue"] },
-      // 3. Rotation
-      { scene: 2, dur: 2200, hold: 1300, tag: "R · Rotation", cap: "Blue won more of the three balls, so blue serves the next triple. A team that wins back the serve rotates clockwise.",
-        moves: { B1: [[3.4, 2.2], [9.7, 2.2]], B2: [5.8, 6.8], B3: base.B1, O1: base.O1, O2: base.O2, O3: base.O3 },
-        delay: { B2: 0.1, B3: 0.2 },
-        ball: { to: [9.7, 2.2], h: 2.2, endH: 1, kind: "hidden" }, board: { t: [] }, callout: [7.6, 4.5, "Rotate clockwise"] },
-      // 4. Adaptation
-      { scene: 3, dur: 900, hold: 1500, tag: "A · Adaptation", cap: "Later, blue leads 7-2. A team leading by 3 can't tip: every attack must be a full swing.",
-        board: { a: 7, b: 2, hot: "Blue: no tips" }, callout: [5.8, 6.8, "Must swing"] },
-      { scene: 3, dur: 900, hold: 1500, tag: "A · Adaptation", cap: "Orange trails by 3, so once per triple it may attack from in front of the 3 m line.",
+        ball: { to: [3.0, 7.8], h: 0.1, kind: "attack" }, board: { b: 1, t: ["A", "B"] }, callout: [3.0, 7.8, "Ball 2: orange"] },
+      // free ball 2 to blue, set to the left player
+      { scene: 1, dur: 800, cap: "Ball 3: now a free ball to the other team.", ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base1) },
+      { scene: 1, dur: 1400, cap: "Free ball to blue. The middle player passes...", ball: { to: [6.0, 4.4], h: 3, endH: 0.7 }, moves: { B2: [6.0, 4.4] } },
+      { scene: 1, dur: 1000, cap: "...and the right player releases and sets again...", ball: { to: TGT_B, h: 1.6, endH: 1.8 }, moves: { B1: [[4.2, 2.4], TGT_B] } },
+      { scene: 1, dur: 1000, hold: 1700, tag: "R · Representation", cap: "...this time to the left player. The setter picks the hitter, and players take turns so everyone gets to attack.",
+        ball: { to: [3.9, 6.6], h: 1.6, endH: 2.4, kind: "set" }, moves: { B3: [[6.5, 7.3], [4.25, 6.65]] } },
+      { scene: 1, dur: 560, hold: 1150, burst: true, cap: "The left player kills from the back row. Blue wins the triple 2-1.",
+        ball: { to: [-8.3, 5.9], h: 0.1, kind: "attackA" }, board: { a: 2, t: ["A", "B", "A"] }, callout: [-7.6, 9.6, "Ball 3: blue"] },
+      // 3. Rotation: blue wins back the serve. Right -> middle, middle -> left, left -> right (server), via the front.
+      { scene: 2, dur: 2400, hold: 1100, tag: "R · Rotation", cap: "Blue won 2 of 3, so blue serves the next triple. A team that wins back the serve rotates clockwise: right to middle, middle to left, left to right.",
+        moves: { B1: BM, B2: BLf, B3: [[2.6, 5.4], [2.6, 2.4], [9.7, 1.8]], O1: OR, O2: OM, O3: OL },
+        delay: { B1: 0.1, B2: 0.15 },
+        ball: { to: [9.7, 1.8], h: 2.2, endH: 1, kind: "hidden" }, board: { t: [] }, callout: [5.6, 9.3, "Rotate clockwise"] },
+      // 4. Adaptation. Blue now: B3 right (serving), B1 middle, B2 left.
+      { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Later, blue leads 7-2. A team leading by 3 can't tip: every attack must be a full swing.",
+        board: { a: 7, b: 2, hot: "Blue: no tips" }, callout: [6.2, 4.5, "Must swing"] },
+      { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Orange trails by 3, so once per triple it may attack from in front of the 3 m line.",
         board: { hot: "Orange: front attack" }, zones: { ntL: "off", ntLl: "off" } },
-      { scene: 3, dur: 900, hold: 1500, tag: "A · Adaptation", cap: "Orange also trails by 5, so it gets one catch-and-set per triple.",
-        board: { hot: "Orange: catch-and-set" } },
-      { scene: 3, dur: 1300, cap: "Blue serves. Orange's pass is off target...", ball: { to: [-5.7, 2.7], h: 3.4, endH: 0.7, kind: "serve" }, moves: { O2: [-5.7, 2.7] } },
-      { scene: 3, dur: 1000, hold: 900, cap: "...so the front player catches it...", ball: { to: [-3.0, 7.2], h: 1.4, endH: 1.8 }, moves: { O1: [[-2.0, 6.0], [-3.0, 7.2]], B1: base.B2 }, callout: [-3.0, 7.2, "Catch-and-set"] },
-      { scene: 3, dur: 1000, cap: "...and sets close to the net for the front-row attack.", ball: { to: [-1.5, 3.4], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { O2: [[-4.4, 3.0], [-1.85, 3.45]], B3: [0.6, 4.4], B1: [5.6, 2.6], B2: [5.6, 6.4] } },
+      { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Orange trails by 5, so it also gets one catch-and-set per triple, on top of the front-court attack.",
+        board: { hot: "Orange: + catch-and-set" } },
+      { scene: 3, dur: 1300, cap: "Blue serves. Orange's pass goes wide...", ball: { to: [-5.6, 2.2], h: 3.4, endH: 0.7, kind: "serve" }, moves: { O3: [-5.6, 2.2] } },
+      { scene: 3, dur: 1000, hold: 800, cap: "...so the closest player catches it...", ball: { to: [-3.6, 8.0], h: 1.4, endH: 1.8 },
+        moves: { O1: [[-4.8, 7.8], [-3.6, 8.0]], B3: BR }, callout: [-3.6, 8.0, "Catch-and-set"] },
+      { scene: 3, dur: 1000, cap: "...and sets close to the net for the front-court attack.", ball: { to: [-1.5, 4.6], h: 1.6, endH: 2.4, kind: "set" },
+        moves: { O2: [[-4.0, 4.6], [-1.85, 4.65]] } },
       { scene: 3, dur: 560, hold: 1200, burst: true, tag: "A · Adaptation", cap: "Kill from in front of the 3 m line. Orange has used both aids for this triple.",
-        ball: { to: [3.2, 1.2], h: 0.1, kind: "attack" }, board: { b: 3, t: ["B"], hot: "" }, callout: [3.2, 1.2, "Front-row attack"] },
+        ball: { to: [3.0, 7.9], h: 0.1, kind: "attack" }, board: { b: 3, t: ["B"], hot: "" }, callout: [3.0, 7.9, "Front-court attack"] },
       // 5. Game to 9
-      { scene: 4, dur: 2400, hold: 900, tag: "R · Rotation", cap: "First to 9. Blue wins 9-6 and moves up a court; orange moves down a court.",
-        board: { a: 9, b: 6, t: [], hot: "" }, zones: { ntL: "rule", ntLl: "rule" },
+      { scene: 4, dur: 2600, hold: 2400, tag: "R · Rotation", cap: "First to 9. Blue wins 9-6 and moves up a court; orange moves down. A team that wins starts its next game 0-2 down.",
+        board: { a: 9, b: 6, t: [], hot: "Next game: blue starts 0-2" }, zones: { ntL: "rule", ntLl: "rule" },
         ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" },
         moves: {
-          B1: [[8.0, 2.6], [13.2, 2.6]], B2: [[8.0, 6.4], [13.2, 6.4]], B3: [[4.0, 4.5], [13.2, 4.5]],
-          O1: [[-4.0, 4.5], [-13.2, 4.5]], O2: [[-8.0, 3.4], [-13.2, 3.4]], O3: [[-8.0, 5.6], [-13.2, 5.6]],
+          B3: [[8.0, 2.2], [13.2, 2.2]], B1: [[8.0, 4.6], [13.2, 4.6]], B2: [[8.0, 6.8], [13.2, 6.8]],
+          O2: [[-4.0, 4.6], [-13.2, 4.6]], O3: [[-8.0, 2.6], [-13.2, 2.6]], O1: [[-6.0, 7.2], [-13.2, 6.6]],
         },
-        delay: { B2: 0.08, B3: 0.12, O2: 0.06, O3: 0.12 },
+        delay: { B1: 0.08, B2: 0.12, O3: 0.06, O1: 0.12 },
         callout: [4.5, 4.5, "Winners up, losers down"] },
-      { scene: 4, dur: 400, hold: 2300, tag: "A · Adaptation", cap: "The adaptation carries over: a team that wins starts its next game 0-2 down.",
-        callout: [4.5, 4.5, "Next game: winners start 0-2"] },
     ],
   };
 })();

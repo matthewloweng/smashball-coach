@@ -394,17 +394,24 @@
 
 window.GAME_G3B = (function () {
   const BLUE = "#1f5aa6", ORANGE = "#d4520f";
-  const base = {
-    O1: [-1.2, 4.5], O2: [-6.0, 2.2], O3: [-6.0, 6.8],
-    B1: [1.2, 4.5], B2: [5.8, 2.2], B3: [5.8, 6.8],
-  };
+  // Three-back serve receive, as in G3. "Right" is each team's right while facing the net:
+  //  - Orange (left side, u < 0) faces +u, so its right is the bottom of the screen (high v):
+  //    left = v 1.8 (top), middle = v 4.5, right = v 7.2 (bottom). Setter target [-2.0, 6.0].
+  //  - Blue (right side, u > 0) faces -u, so its right is the top of the screen (low v):
+  //    right = v 1.8 (top), middle = v 4.5, left = v 7.2 (bottom). Setter target [2.0, 3.0].
+  // On a perfect pass the right player releases and sets. On defence one player steps up to block.
+  const OL = [-5.8, 1.8], OM = [-6.2, 4.5], OR = [-5.8, 7.2];
+  const BR = [5.8, 1.8], BM = [6.2, 4.5], BLf = [5.8, 7.2];
+  const TGT_O = [-2.0, 6.0], TGT_B = [2.0, 3.0];
+  // Orange: O1 right (serves first), O2 middle, O3 left. Blue: B1 right, B2 middle, B3 left.
+  const base = { O1: OR, O2: OM, O3: OL, B1: BR, B2: BM, B3: BLf };
   const FEED = [0.8, -0.85];
   const ch = { score: "2 pts", scorehot: "2 pts", open: "Open: line" };
   const cone = (u, v) => ({ u, v: v + 0.13, text: "▲" });
   return {
     code: "G3b",
     name: "Triples court: Line or Angle",
-    alt: "Animated top-down diagram of G3b on a full volleyball court: 3v3 with back-row attacks only and 1.5 m sideline channels marked by cones. A point won by a block scores 2, a kill into a sideline channel scores 2, the blocker takes line or angle and leaves the other side open, a team leading by 3 announces its block, a team trailing by 3 serves from 2 m inside the end line, and the game winner's opponent gets a 2 m channel next game.",
+    alt: "Animated top-down diagram of G3b on a full volleyball court: 3v3 with three passers across the back, the right player setting, back-row attacks only and 1.5 m sideline channels marked by cones. A point won by a block scores 2, a kill into a sideline channel scores 2, the blocker takes line or angle and leaves the other side open, a team leading by 3 announces its block, a team trailing by 3 serves from 2 m inside the end line, and the game winner's opponent gets a 2 m channel next game.",
     bounds: { u0: -11.9, u1: 11.9, v0: -1.6, v1: 10.2 },
     courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
     net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
@@ -413,7 +420,7 @@ window.GAME_G3B = (function () {
       { u: 3, v0: 0, v1: 9, label: "3 m" },
     ],
     zones: [
-      { id: "angL", u0: -9, u1: -3.2, v0: 4.4, v1: 9, state: "off", labels: { open: "Open: angle" } },
+      { id: "angL", u0: -7.5, u1: -3.2, v0: 4.4, v1: 9, state: "off", labels: { open: "Open: angle" } },
       { id: "chL1", u0: -9, u1: 0, v0: 0, v1: 1.5, state: "score", labels: ch },
       { id: "chL2", u0: -9, u1: 0, v0: 7.5, v1: 9, state: "score", labels: ch },
       { id: "chR1", u0: 0, u1: 9, v0: 0, v1: 1.5, state: "score", labels: ch },
@@ -429,22 +436,24 @@ window.GAME_G3B = (function () {
       { u: -6.0, v: -0.65, text: "ORANGE TEAM" },
       { u: 6.0, v: -0.65, text: "BLUE TEAM" },
       { u: 10.9, v: 6.15, text: "Waiting" },
+      { u: -8.3, v: 1.95, text: "Left" }, { u: -8.3, v: 4.65, text: "Middle" }, { u: -8.3, v: 7.35, text: "Right" },
+      { u: 8.3, v: 1.95, text: "Right" }, { u: 8.3, v: 4.65, text: "Middle" }, { u: 8.3, v: 7.35, text: "Left" },
       cone(-0.4, 1.5), cone(0.4, 1.5), cone(-0.4, 7.5), cone(0.4, 7.5),
       cone(-9.3, 1.5), cone(9.3, 1.5), cone(-9.3, 7.5), cone(9.3, 7.5),
     ],
     players: [
-      { id: "O1", role: "B", at: base.O1 },
-      { id: "O2", role: "B", at: base.O2 },
-      { id: "O3", role: "B", at: [-9.7, 6.8] },
-      { id: "B1", role: "A", at: base.B1 },
-      { id: "B2", role: "A", at: base.B2 },
-      { id: "B3", role: "A", at: base.B3 },
+      { id: "O1", role: "B", at: [-9.7, 7.2] },
+      { id: "O2", role: "B", at: OM },
+      { id: "O3", role: "B", at: OL },
+      { id: "B1", role: "A", at: BR },
+      { id: "B2", role: "A", at: BM },
+      { id: "B3", role: "A", at: BLf },
       { id: "F", role: "C", at: FEED },
       { id: "W1", role: "W", at: [10.9, 3.9] },
       { id: "W2", role: "W", at: [10.9, 5.1] },
     ],
     roleLabel: { C: "F" },
-    ballAt: [-9.7, 6.8],
+    ballAt: [-9.7, 7.2],
     board0: { a: 0, b: 0, last: "", note: "", hot: [] },
     renderBoard: (bd) =>
       `<span class="bd"><span style="color:${ORANGE};font-weight:700">Orange</span> <b>${bd.b}</b> - <b>${bd.a}</b> <span style="color:${BLUE};font-weight:700">Blue</span>&nbsp;(to 9)</span>` +
@@ -458,63 +467,63 @@ window.GAME_G3B = (function () {
     ],
     steps: [
       // 1. Set-up
-      { scene: 0, dur: 2200, hold: 900, tag: "R · Representation", cap: "The G3 Triples court: 3v3, back-row attacks only, free balls after each serve rally. Cones mark a 1.5 m channel along each sideline." },
+      { scene: 0, dur: 2200, hold: 900, tag: "R · Representation", cap: "The G3 Triples court: 3v3, three passers across the back, back-row attacks only. Cones mark 1.5 m sideline channels." },
       { scene: 0, dur: 1000, hold: 2000, tag: "E · Exaggeration", cap: "The scoring exaggerates. A point won by a block scores 2. A kill into a sideline channel scores 2. Every other point scores 1. First to 9.",
         zones: { chL1: "scorehot", chL2: "scorehot", chR1: "scorehot", chR2: "scorehot" } },
       // 2. Block = 2
-      { scene: 1, dur: 1300, cap: "Orange serves.", ball: { to: [5.6, 6.3], h: 3.4, endH: 0.7, kind: "serve" }, moves: { B3: [5.6, 6.3] },
+      { scene: 1, dur: 1300, cap: "Orange serves. Blue's middle player passes...", ball: { to: [6.0, 4.4], h: 3.4, endH: 0.7, kind: "serve" }, moves: { B2: [6.0, 4.4] },
         zones: { chL1: "score", chL2: "score", chR1: "score", chR2: "score" } },
-      { scene: 1, dur: 950, cap: "Blue passes to the front player...", ball: { to: [1.3, 4.6], h: 1.6, endH: 1.8 }, moves: { B1: [1.3, 4.6], O3: base.O3 } },
-      { scene: 1, dur: 1000, hold: 700, cap: "...who sets the back-row hitter. Orange's blocker reads the hitter's shoulder and takes line.",
-        ball: { to: [3.9, 2.0], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { B2: [[6.6, 2.3], [4.25, 2.05]], O1: [-0.55, 1.55], O2: [-6.4, 3.4], O3: [-5.6, 6.2] }, callout: [-0.55, 1.55, "Reads the hitter"] },
-      { scene: 1, dur: 380, cap: "The hitter swings line...", ball: { to: [0.05, 1.6], h: 0.1, endH: 2.7, kind: "attackA" } },
+      { scene: 1, dur: 1000, cap: "...to the right player, who releases and sets.", ball: { to: TGT_B, h: 1.6, endH: 1.8 }, moves: { B1: [[4.2, 2.4], TGT_B], O1: OR } },
+      { scene: 1, dur: 1000, hold: 700, cap: "The middle player attacks. Orange's left player steps up to block, reads the hitter's shoulder and takes line.",
+        ball: { to: [3.9, 2.4], h: 1.6, endH: 2.4, kind: "set" },
+        moves: { B2: [[6.6, 3.6], [4.25, 2.45]], B1: [2.6, 4.8], O3: [-0.55, 1.95], O2: [-6.4, 3.6], O1: [-5.6, 6.4] }, delay: { B1: 0.3 }, callout: [-0.55, 1.95, "Reads the hitter"] },
+      { scene: 1, dur: 380, cap: "The hitter swings line...", ball: { to: [0.05, 2.0], h: 0.1, endH: 2.7, kind: "attackA" } },
       { scene: 1, dur: 520, hold: 1500, burst: true, tag: "E · Exaggeration", cap: "...into the block. A point won by a block scores 2.",
-        ball: { to: [1.6, 1.1], h: 0.3, kind: "attack" }, board: { b: 2, last: "Block +2" }, callout: [1.5, 1.1, "Block = 2"] },
+        ball: { to: [1.2, 1.0], h: 0.3, kind: "attack" }, board: { b: 2, last: "Block +2" }, callout: [1.4, 1.0, "Block = 2"] },
       // 3. Line or angle
       { scene: 2, dur: 900, cap: "Blue lost that rally, so the feeder tosses blue a free ball.", ball: { to: FEED, h: 2.2, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base) },
-      { scene: 2, dur: 1400, cap: "Blue lost that rally, so the feeder tosses blue a free ball.", ball: { to: [5.4, 3.0], h: 3, endH: 0.7 }, moves: { B2: [5.4, 3.0] } },
-      { scene: 2, dur: 950, cap: "Blue passes...", ball: { to: [1.3, 4.6], h: 1.6, endH: 1.8 }, moves: { B1: [1.3, 4.6] } },
-      { scene: 2, dur: 1000, hold: 1900, tag: "T · Tactics: space", cap: "...and sets. Orange's blocker takes line again. Where is the open space?",
-        ball: { to: [3.9, 2.0], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { B2: [[6.4, 2.4], [4.25, 2.05]], O1: [-0.55, 1.55], O2: [-6.6, 1.9], O3: [-4.5, 3.8] } },
+      { scene: 2, dur: 1400, cap: "Blue lost that rally, so the feeder tosses blue a free ball.", ball: { to: [6.0, 4.4], h: 3, endH: 0.7 }, moves: { B2: [6.0, 4.4] } },
+      { scene: 2, dur: 1000, cap: "The middle player passes to the right player, who sets...", ball: { to: TGT_B, h: 1.6, endH: 1.8 }, moves: { B1: [[4.2, 2.4], TGT_B] } },
+      { scene: 2, dur: 1000, hold: 1900, tag: "T · Tactics: space", cap: "...the middle player again. Orange's blocker takes line. Where is the open space?",
+        ball: { to: [3.9, 2.4], h: 1.6, endH: 2.4, kind: "set" },
+        moves: { B2: [[6.6, 3.6], [4.25, 2.45]], B1: [2.6, 4.8], O3: [-0.55, 1.95], O2: [-6.6, 2.6], O1: [-4.5, 3.8] }, delay: { B1: 0.3 } },
       { scene: 2, dur: 600, hold: 2000, burst: true, tag: "T · Tactics: space", cap: "Cross-court. The hitter swings angle into the far channel: 2 points. The defenders needed to cover the angle.",
         ball: { to: [-7.7, 8.3], h: 0.1, kind: "attackA" }, zones: { angL: "open" }, board: { a: 2, last: "Channel +2" }, callout: [-7.7, 8.3, "Channel = 2"] },
       // 4. Adaptation
-      { scene: 3, dur: 1200, hold: 1900, tag: "A · Adaptation", cap: "Later, orange leads 7-4. A team leading by 3 announces its block before each serve and keeps it all rally.",
-        ball: { to: [7.0, 6.8], h: 2.2, endH: 1, kind: "hidden" }, zones: { angL: "off" },
-        moves: Object.assign({}, base, { B3: [7.0, 6.8] }), board: { b: 7, a: 4, last: "", hot: ["Orange: block called"] }, callout: [-1.2, 4.5, "\"Angle!\""] },
-      { scene: 3, dur: 800, hold: 1700, tag: "A · Adaptation", cap: "Blue trails by 3, so it serves from 2 m inside the end line.",
-        board: { hot: ["Orange: block called", "Blue: serve 2 m in"] }, callout: [7.0, 6.8, "Serve 2 m in"] },
-      { scene: 3, dur: 1200, cap: "Blue serves. Orange passes...", ball: { to: [-5.7, 2.7], h: 3.2, endH: 0.7, kind: "serve" }, moves: { O2: [-5.7, 2.7] } },
-      { scene: 3, dur: 950, cap: "Blue serves. Orange passes...", ball: { to: [-1.3, 4.4], h: 1.6, endH: 1.8 }, moves: { O1: [-1.3, 4.4], B3: base.B3 } },
-      { scene: 3, dur: 1000, cap: "...sets...", ball: { to: [-3.9, 6.6], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { O3: [[-6.7, 6.9], [-4.25, 6.65]], B1: [0.6, 6.5], B2: [5.2, 3.4] } },
-      { scene: 3, dur: 560, cap: "...and attacks. Blue digs...", ball: { to: [5.2, 3.4], h: 0.1, endH: 0.7, kind: "attack" } },
-      { scene: 3, dur: 1050, cap: "...to the front player.", ball: { to: [1.3, 4.6], h: 2, endH: 1.8 }, moves: { B1: [1.3, 4.6], O1: [-1.0, 4.0], O3: [-5.8, 6.6] } },
+      { scene: 3, dur: 1200, hold: 1800, tag: "A · Adaptation", cap: "Later, orange leads 7-4. A team leading by 3 announces its block before each serve and keeps it all rally.",
+        ball: { to: [7.0, 1.8], h: 2.2, endH: 1, kind: "hidden" }, zones: { angL: "off" },
+        moves: Object.assign({}, base, { B1: [7.0, 1.8] }), board: { b: 7, a: 4, last: "", hot: ["Orange: block called"] }, callout: [-6.4, 1.8, "\"Angle!\""] },
+      { scene: 3, dur: 800, hold: 1600, tag: "A · Adaptation", cap: "Blue trails by 3, so it serves from 2 m inside the end line.",
+        board: { hot: ["Orange: block called", "Blue: serve 2 m in"] }, callout: [7.0, 1.8, "Serve 2 m in"] },
+      { scene: 3, dur: 1200, cap: "Blue serves. Orange's middle player passes...", ball: { to: [-6.0, 4.4], h: 3.2, endH: 0.7, kind: "serve" }, moves: { O2: [-6.0, 4.4] } },
+      { scene: 3, dur: 1000, cap: "...to its right player, who sets...", ball: { to: TGT_O, h: 1.6, endH: 1.8 }, moves: { O1: [[-4.2, 6.6], TGT_O], B1: BR } },
+      { scene: 3, dur: 1000, cap: "...the middle player. Blue's middle player steps up to block.", ball: { to: [-3.9, 4.6], h: 1.6, endH: 2.4, kind: "set" },
+        moves: { O2: [[-6.7, 4.5], [-4.25, 4.65]], B2: [0.6, 4.4], B3: [5.4, 6.6] } },
+      { scene: 3, dur: 560, cap: "Orange attacks. Blue digs...", ball: { to: [5.4, 6.6], h: 0.1, endH: 0.7, kind: "attack" } },
+      { scene: 3, dur: 1050, cap: "...to the right player, who sets the middle player off the net.", ball: { to: TGT_B, h: 2, endH: 1.8 },
+        moves: { B1: TGT_B, B2: [4.8, 3.4], O1: [-5.4, 6.4], O2: [-6.0, 3.6] } },
       { scene: 3, dur: 1000, hold: 1600, tag: "A · Adaptation", cap: "Orange called angle, so its blocker must take angle. The line is open.",
         ball: { to: [3.9, 1.9], h: 1.6, endH: 2.4, kind: "set" },
-        moves: { B2: [[6.2, 2.6], [4.25, 1.95]], O1: [-0.55, 2.9], O2: [-6.0, 3.6], O3: [-5.4, 6.4] },
+        moves: { B2: [[5.2, 2.6], [4.25, 1.95]], O3: [-0.55, 2.9] },
         zones: { chL1: "open" }, callout: [-0.55, 2.9, "Angle, as called"] },
       { scene: 3, dur: 600, hold: 1900, burst: true, tag: "R · Risk", cap: "Line kill into the channel: 2 points. A called block tells the hitter where the space is.",
         ball: { to: [-8.3, 1.1], h: 0.1, kind: "attackA" }, board: { a: 6 }, callout: [-8.3, 1.1, "Line = 2"] },
       // 5. Win and rotate
       { scene: 4, dur: 1300, hold: 2300, tag: "A · Adaptation", cap: "Orange wins 9-7. Next game, the channels on orange's side widen to 2 m, so its opponent has a bigger 2-point target.",
-        ball: { to: FEED, h: 2.2, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base, { O2: [-6.0, 3.0], O3: [-6.0, 6.0] }),
+        ball: { to: FEED, h: 2.2, endH: 1.2, kind: "hidden" }, moves: Object.assign({}, base, { O3: [-5.8, 2.8], O1: [-5.8, 6.2] }),
         zones: { chL1: "off", chL2: "off", chLw1: "scorehot", chLw2: "scorehot" }, board: { b: 9, a: 7, last: "", note: "Orange wins", hot: [] } },
-      { scene: 4, dur: 2600, hold: 400, tag: "R · Rotation", cap: "Games to 9, then rotate: blue swaps with the waiting team, so orange meets a new opponent.",
+      { scene: 4, dur: 2600, hold: 2400, tag: "R · Rotation", cap: "Games to 9, then rotate: blue swaps with the waiting team, so orange meets a new opponent.",
         roles: { B1: "C", B2: "W", B3: "W", F: "A", W1: "A", W2: "A" },
         moves: {
-          F: [[0.4, 0.2], [0.4, 3.0], base.B1],
-          B1: [[2.0, 3.0], [2.0, 0.1], FEED],
-          W1: [[8.3, 3.4], base.B2],
-          B2: [[8.5, 1.6], [10.9, 3.9]],
-          W2: [[8.3, 5.6], base.B3],
-          B3: [[8.5, 7.4], [10.9, 5.1]],
+          F: [[3.0, 0.0], BR],
+          B1: [[3.4, 2.8], [1.6, 1.2], FEED],
+          W1: [[8.6, 4.6], BM],
+          B2: [[8.5, 3.2], [10.9, 3.9]],
+          W2: [[8.3, 6.0], BLf],
+          B3: [[8.5, 7.6], [10.9, 5.1]],
         },
         delay: { B1: 0.2, B2: 0.1, B3: 0.1 },
-        board: { a: 0, b: 0, note: "New game" } },
-      { scene: 4, dur: 400, hold: 2000, tag: "R · Rotation", cap: "Games to 9, then rotate: blue swaps with the waiting team, so orange meets a new opponent.", callout: [5.8, 4.5, "New opponent"] },
+        board: { a: 0, b: 0, note: "New game" }, callout: [8.0, 9.6, "New opponent"] },
     ],
   };
 })();
