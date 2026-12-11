@@ -8,5 +8,6 @@ https://matthewloweng.github.io/smashball-coach/embeds/<file>.html
 - t1-t7: animated task-card drills (example scores, not player data); drills: all seven in one tabbed embed
 - fix-my-game, level-finder: coach tools
 - course-matrix, frameworks: Rationale page graphics
+- spot-the-cue: BIOMECS self-check quiz for the Task Cards page (frames in spot-the-cue/ are Matt's own demos, cropped from the phase strips; no players)
 
 The sources for the animations live outside this repo; these files are build outputs.

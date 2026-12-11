@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<!--
+  Spot the cue - BIOMECS self-check (Smashball to Tripleball, EPHE 437 extension project)
+  Google Sites: Insert > Embed > By URL:
+    https://matthewloweng.github.io/smashball-coach/embeds/spot-the-cue.html
+  Recommended embed height: 640 px on desktop (phones scroll inside the frame).
+  Frames: Matt Lowe-Ng's own demos only (adult, no players). Cues, phases and BIOMECS tags
+  are copied from the task cards (printable PDF v4 and the phase strips). No storage, no tracking.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the cue - BIOMECS self-check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html, body { margin: 0; background: #fff; }
+body { padding: 8px; }
+.sc {
+  --court: #1f5aa6; --navy: #13284a; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #fff;
+  --gold: #f2c230; --soft: #f4f7fb; --green: #2b8a3e; --greenbg: #eaf6ec; --red: #b3261e; --redbg: #fbecea;
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.4;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; max-width: 1040px; margin: 0 auto;
+}
+.sc * { box-sizing: border-box; }
+.sc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.sc-title { margin: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1.1; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.sc-tag { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.05rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.sc-sub { margin: -6px 0 0; color: var(--muted); font-size: 0.98rem; }
+.sc-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.sc-chip { font: inherit; font-size: 0.9rem; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; }
+.sc-chip:hover { border-color: var(--court); }
+.sc-chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.sc-prog { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.sc-prog li { height: 6px; border-radius: 3px; background: var(--rule); }
+.sc-prog li.ok2 { background: var(--green); }
+.sc-prog li.ok1 { background: var(--gold); }
+.sc-prog li.ok0 { background: var(--red); }
+.sc-prog li.now { background: var(--court); }
+.sc-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.sc-fig { margin: 0; position: relative; }
+.sc-fig img { display: block; width: 100%; aspect-ratio: 380 / 475; object-fit: cover; border-radius: 8px; background: var(--soft); }
+.sc-fig .skill { position: absolute; top: 8px; right: 8px; background: rgba(19,40,74,0.88); color: #fff; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; }
+.sc-fig figcaption { margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.sc-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sc-step { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.82rem; color: var(--muted); margin: 0; }
+.sc-q { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+.sc-q:focus { outline: none; }
+.sc-given { margin: 0; padding: 8px 12px; border-left: 4px solid var(--gold); background: var(--soft); border-radius: 0 6px 6px 0; }
+.sc-given b { font-family: "Barlow Condensed", sans-serif; font-size: 1.1rem; letter-spacing: 0.02em; }
+.sc-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sc-opt { font: inherit; text-align: left; display: flex; gap: 10px; align-items: flex-start; min-height: 56px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; line-height: 1.3; }
+.sc-opt:hover:not([disabled]) { border-color: var(--court); background: var(--soft); }
+.sc-opt[disabled] { cursor: default; }
+.sc-opt .badge { flex: none; width: 30px; height: 30px; border-radius: 6px; background: var(--gold); color: var(--navy); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.25rem; display: grid; place-items: center; }
+.sc-opt .lt { display: flex; flex-direction: column; gap: 1px; }
+.sc-opt .lt b { font-size: 1.02rem; }
+.sc-opt .lt span { font-size: 0.84rem; color: var(--muted); }
+.sc-opt.right { border-color: var(--green); background: var(--greenbg); }
+.sc-opt.wrong { border-color: var(--red); background: var(--redbg); }
+.sc-opt.dim { opacity: 0.5; }
+.sc-fb { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--soft); border: 1px solid var(--rule); }
+.sc-fb .v { font-weight: 700; }
+.sc-fb .v.ok { color: var(--green); }
+.sc-fb .v.no { color: var(--red); }
+.sc-fb .why { display: block; margin-top: 4px; }
+.sc-fb .def { display: block; margin-top: 4px; color: var(--muted); font-size: 0.92rem; }
+.sc-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sc-score { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.9rem; color: var(--muted); }
+.sc-btn { font: inherit; font-size: 0.95rem; font-weight: 600; min-height: 44px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0 16px; }
+.sc-btn.primary { background: var(--court); border-color: var(--court); color: #fff; }
+.sc-btn:hover { border-color: var(--court); }
+.sc-btn:focus-visible, .sc-opt:focus-visible, .sc-chip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* results */
+.sc-res { display: flex; flex-direction: column; gap: 12px; }
+.sc-big { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1; color: var(--navy); margin: 0; }
+.sc-big small { font-size: 1.3rem; color: var(--muted); }
+.sc-letters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.sc-l { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 6px; text-align: center; }
+.sc-l .badge { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: var(--gold); color: var(--navy); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.25rem; }
+.sc-l .n { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.sc-l .r { display: block; font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; margin-top: 2px; }
+.sc-l.miss { border-color: var(--red); background: var(--redbg); }
+.sc-l.none { opacity: 0.45; }
+.sc-tip { margin: 0; padding: 10px 12px; border-left: 4px solid var(--court); background: var(--soft); border-radius: 0 6px 6px 0; }
+.sc-foot { margin: 0; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+@media (max-width: 680px) {
+  .sc { padding: 12px; }
+  .sc-body { grid-template-columns: 1fr; }
+  .sc-fig { max-width: 170px; margin: 0 auto; }
+  .sc-opt .lt span { display: none; }
+  .sc-opt { min-height: 48px; align-items: center; }
+  .sc-opts { grid-template-columns: 1fr; }
+  .sc-letters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sc-title { font-size: 1.45rem; }
+}
+</style>
+</head>
+<body>
+<div class="sc" id="sc">
+  <div class="sc-head">
+    <h2 class="sc-title"><span class="sc-tag">Self-check</span>Spot the cue</h2>
+    <div class="sc-filter" role="group" aria-label="Choose a skill" id="sc-filter"></div>
+  </div>
+  <p class="sc-sub">Read the frame like a coach: pick the cue it shows, then the BIOMECS principle behind it. 6 frames, 2 points each.</p>
+  <ol class="sc-prog" id="sc-prog" aria-hidden="true"></ol>
+  <div id="sc-main"></div>
+  <p class="sc-foot">Frames: Matt Lowe-Ng's own demos (no players are shown). Cues and BIOMECS tags are the ones on the task cards. BIOMECS: Hopper &amp; Rhoades (2023). Set, tip/roll and dig are left out because their strips use model-video frames, not my own.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var LETTERS = {
+    B: ["Balance", "control of the centre of mass over the base of support"],
+    I: ["Inertia", "a body keeps doing what it's doing until a force changes it"],
+    O: ["Opposite force", "every action has an equal and opposite reaction, often from the ground"],
+    M: ["Momentum", "mass × velocity, from the approach, weight shift or rotation"],
+    E: ["Elastic energy", "stored in stretched muscles and tendons, given back on release"],
+    C: ["Coordination chain", "sequenced motion from the ground to the hand, each segment adding speed"],
+    S: ["Stability", "resisting unwanted motion at contact: a firm hand, a flat platform"]
+  };
+  var ORDER = ["B", "I", "O", "M", "E", "C", "S"];
+  var SKILLS = {
+    c1: { name: "Serve", card: "c1 Overhand float serve" },
+    c2: { name: "Pass", card: "c2 Forearm pass" },
+    c4: { name: "Attack", card: "c4 Attack approach and arm swing" },
+    c6: { name: "Block", card: "c6 Block: shuffle footwork" }
+  };
+  // id, skill, phase, letter, cue (from the phase strip under this frame), why (from the task card)
+  var F = [
+    ["c1-setup", "c1", "Set-up", "B", "Left foot forward, ball tossed in front of the hitting shoulder, elbow drawn back high.", "A staggered stance gives a long base of support in the direction of the swing."],
+    ["c1-surface", "c1", "Contact surface", "S", "Firm, flat heel of the hand meets the middle of the ball.", "A rigid flat hand gives a stable surface and no spin."],
+    ["c1-impact", "c1", "Impact point", "C", "Contact at full reach, in front of the hitting shoulder.", "Legs, hips, trunk, shoulder and arm add their speed in sequence."],
+    ["c1-zone", "c1", "Hitting zone", "C", "Short punch: the hand stops and points at the target. No follow-through.", "The wrist is the last link of the chain and decides the spin."],
+    ["c1-recovery", "c1", "Recovery", "I", "Weight finishes forward. Next: carry that momentum into the court to base.", "You are already moving forward after contact: use it."],
+    ["c2-recovery", "c2", "Recovery", "B", "Split step as the server contacts the ball, then land in a low, wide base, weight on the balls of the feet.", "A lower centre of mass over a wide base lets you move quickly in any direction."],
+    ["c2-setup", "c2", "Set-up", "I", "Stopped and still before the ball arrives, ball in front of the midline.", "Stopping removes your own momentum, so only the platform aims the ball."],
+    ["c2-surface", "c2", "Contact surface", "S", "Thumbs together, elbows locked, flat platform from wrists to elbows.", "One flat, locked surface gives one rebound angle."],
+    ["c2-impact", "c2", "Impact point", "O", "Ball on the forearms above the wrists, out in front of the hips.", "The platform pushes back on the ball. Tilt it so the rebound points at the setter."],
+    ["c2-zone", "c2", "Hitting zone", "M", "Platform angled at the setter, no arm swing. If the ball is off your midline, a small leg lift opens you up to angle it to the setter.", "Giving slows a hard ball; a small leg drive adds momentum only when needed."],
+    ["c4-setup", "c4", "Set-up", "M", "Slow-to-fast steps. The last two brake into the plant with both arms back.", "The approach builds momentum; the plant brakes and redirects it into height."],
+    ["c4-surface", "c4", "Contact surface", "S", "Firm, open hand wraps over the top of the ball.", "A stable hand passes force cleanly and adds topspin."],
+    ["c4-impact", "c4", "Impact point", "B", "Contact at the top of the reach, in front of the hitting shoulder.", "Contact in front lets you hit down and stay balanced behind the swing."],
+    ["c4-zone", "c4", "Hitting zone", "C", "Trunk, shoulder, elbow, then wrist: each link adds speed.", "Each segment adds speed: the coordination chain."],
+    ["c4-recovery", "c4", "Recovery", "O", "Two-foot landing, knees bent, then back off the net. Two feet protects your knees and ankles.", "Two feet spread the ground reaction force over more time."],
+    ["c6-setup", "c6", "Set-up", "B", "An elbow's length from the net, hands up, feet shoulder-width apart.", "Weight on the balls of the feet keeps you ready to push off either way."],
+    ["c6-impact", "c6", "Impact point", "I", "Jump straight up over the take-off spot. No drift into the net.", "No drift, so your momentum doesn't carry you into the net."],
+    ["c6-surface", "c6", "Contact surface", "S", "Big, firm hands, fingers spread, thumbs up.", "Firm hands make a stable wall, so the ball rebounds down."],
+    ["c6-zone", "c6", "Hitting zone", "M", "PRESS your hands over the net. Next level: angle the press toward zone 6 (back middle). Never press out toward the sideline, or the hitter tools you.", "Pressing over adds forward momentum and sends the rebound down and in."],
+    ["c6-recovery", "c6", "Recovery", "O", "Two-foot landing, knees bent. It protects your knees and ankles, so make it the habit.", "Two feet share the landing force and protect knees and ankles."]
+  ].map(function (r) { return { id: r[0], skill: r[1], phase: r[2], letter: r[3], cue: r[4], why: r[5] }; });
+  // Frames that look alike in a still photo: never offered as each other's distractor.
+  var LOOKALIKE = [["c2-recovery", "c2-setup"], ["c1-zone", "c1-recovery"], ["c6-impact", "c6-zone"]];
+  function lookalike(a, b) { return LOOKALIKE.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); }); }
+
+  var ROUND = 6;
+  var root = document.getElementById("sc");
+  var main = document.getElementById("sc-main");
+  var prog = document.getElementById("sc-prog");
+  var filterEl = document.getElementById("sc-filter");
+  var state = null, filter = "all";
+
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function pickFrames() {
+    if (filter !== "all") return shuffle(F.filter(function (f) { return f.skill === filter; }));
+    // all skills: at least one frame from each, then fill
+    var bySkill = {}; F.forEach(function (f) { (bySkill[f.skill] = bySkill[f.skill] || []).push(f); });
+    var chosen = Object.keys(bySkill).map(function (k) { return shuffle(bySkill[k])[0]; });
+    var rest = shuffle(F.filter(function (f) { return chosen.indexOf(f) < 0; }));
+    return shuffle(chosen.concat(rest.slice(0, ROUND - chosen.length)));
+  }
+
+  function start() {
+    var frames = pickFrames().slice(0, ROUND);
+    state = { frames: frames, i: 0, step: 1, pts: frames.map(function () { return 0; }), letterHits: {}, done: false };
+    renderProg(); renderQ(true);
+  }
+
+  function renderFilter() {
+    filterEl.innerHTML = "";
+    [["all", "All skills"]].concat(Object.keys(SKILLS).map(function (k) { return [k, SKILLS[k].name]; })).forEach(function (p) {
+      var b = el("button", "sc-chip", esc(p[1])); b.type = "button";
+      b.setAttribute("aria-pressed", String(filter === p[0]));
+      b.addEventListener("click", function () { filter = p[0]; renderFilter(); start(); });
+      filterEl.appendChild(b);
+    });
+  }
+
+  function renderProg() {
+    prog.innerHTML = "";
+    prog.style.gridTemplateColumns = "repeat(" + state.frames.length + ", minmax(0, 1fr))";
+    state.frames.forEach(function (f, k) {
+      var li = el("li");
+      if (k < state.i || (k === state.i && state.done)) li.className = "ok" + state.pts[k];
+      else if (k === state.i) li.className = "now";
+      prog.appendChild(li);
+    });
+  }
+
+  function figure(f, revealed) {
+    var fig = el("figure", "sc-fig");
+    var img = el("img"); img.src = "spot-the-cue/" + f.id + ".jpg"; img.width = 380; img.height = 475;
+    img.alt = revealed ? "Matt's " + SKILLS[f.skill].name.toLowerCase() + " demo: " + f.phase.toLowerCase() + " phase."
+                       : "Matt's " + SKILLS[f.skill].name.toLowerCase() + " demo, one phase. Which cue does it show?";
+    fig.appendChild(img);
+    fig.appendChild(el("span", "skill", esc(SKILLS[f.skill].name)));
+    fig.appendChild(el("figcaption", null, "Frame " + (state.i + 1) + " of " + state.frames.length + " · task card " + esc(f.skill)));
+    return fig;
+  }
+
+  function renderQ(focus) {
+    var f = state.frames[state.i];
+    main.innerHTML = "";
+    var body = el("div", "sc-body");
+    body.appendChild(figure(f, state.step === 2));
+    var panel = el("div", "sc-panel");
+    panel.appendChild(el("p", "sc-step", "Step " + state.step + " of 2 · " + (state.step === 1 ? "read the frame" : "name the principle")));
+    var q = el("h3", "sc-q", state.step === 1 ? "Which cue does this frame show?" : "Which BIOMECS principle makes this cue work?");
+    q.tabIndex = -1; panel.appendChild(q);
+    if (state.step === 2) panel.appendChild(el("p", "sc-given", "<b>" + esc(f.phase) + "</b> · " + esc(f.cue)));
+    var opts = el("div", "sc-opts"); opts.setAttribute("role", "group"); opts.setAttribute("aria-label", "Answers");
+    var choices;
+    if (state.step === 1) {
+      var others = shuffle(F.filter(function (g) { return g.skill === f.skill && g !== f && !lookalike(g.id, f.id); })).slice(0, 3);
+      choices = shuffle([f].concat(others)).map(function (g) { return { key: g.id, html: '<span class="lt"><b>' + esc(g.cue) + "</b></span>" }; });
+    } else {
+      var wrong = shuffle(ORDER.filter(function (L) { return L !== f.letter; })).slice(0, 3);
+      choices = shuffle([f.letter].concat(wrong)).map(function (L) { return { key: L, html: '<span class="badge">' + L + '</span><span class="lt"><b>' + LETTERS[L][0] + "</b><span>" + esc(LETTERS[L][1]) + "</span></span>" }; });
+    }
+    var correctKey = state.step === 1 ? f.id : f.letter;
+    var fb = el("p", "sc-fb"); fb.hidden = true; fb.setAttribute("aria-live", "polite");
+    var nav = el("div", "sc-nav");
+    var score = el("span", "sc-score", scoreText());
+    var next = el("button", "sc-btn primary", state.step === 1 ? "Next: the principle" : (state.i === state.frames.length - 1 ? "See my results" : "Next frame"));
+    next.type = "button"; next.hidden = true;
+    choices.forEach(function (c) {
+      var b = el("button", "sc-opt", c.html); b.type = "button";
+      b.addEventListener("click", function () { answer(c.key, correctKey, opts, fb, next, score, f); });
+      b.dataset.key = c.key;
+      opts.appendChild(b);
+    });
+    panel.appendChild(opts); panel.appendChild(fb);
+    nav.appendChild(score); nav.appendChild(next); panel.appendChild(nav);
+    next.addEventListener("click", advance);
+    body.appendChild(panel); main.appendChild(body);
+    if (focus) q.focus({ preventScroll: true });
+    if (focus && window.innerWidth <= 680 && window.scrollY > prog.offsetTop) window.scrollTo({ top: prog.offsetTop - 8 });
+  }
+
+  function scoreText() { var s = state.pts.reduce(function (a, b) { return a + b; }, 0); return "Score " + s + " / " + (state.frames.length * 2); }
+
+  function answer(key, correctKey, opts, fb, next, score, f) {
+    var ok = key === correctKey;
+    Array.prototype.forEach.call(opts.children, function (b) {
+      b.disabled = true;
+      if (b.dataset.key === correctKey) b.classList.add("right");
+      else if (b.dataset.key === key) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+    if (ok) state.pts[state.i] += 1;
+    if (state.step === 2) {
+      var h = state.letterHits[f.letter] || [0, 0]; h[1] += 1; if (ok) h[0] += 1; state.letterHits[f.letter] = h;
+    }
+    var html;
+    if (state.step === 1) {
+      html = '<span class="v ' + (ok ? "ok" : "no") + '">' + (ok ? "Yes." : "Not this one.") + "</span> This is the <b>" + esc(f.phase.toLowerCase()) + "</b> phase of the " + esc(SKILLS[f.skill].name.toLowerCase()) + ".";
+    } else {
+      html = '<span class="v ' + (ok ? "ok" : "no") + '">' + (ok ? "Right." : "The card tags this one " + f.letter + ".") + "</span> <b>" + f.letter + " · " + LETTERS[f.letter][0] + "</b>" +
+        '<span class="why">Why: ' + esc(f.why) + "</span>" +
+        '<span class="def">' + LETTERS[f.letter][0] + ": " + esc(LETTERS[f.letter][1]) + ".</span>";
+    }
+    fb.innerHTML = html; fb.hidden = false;
+    score.textContent = scoreText();
+    next.hidden = false; next.focus({ preventScroll: true });
+    if (window.innerWidth <= 680) fb.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function advance() {
+    if (state.step === 1) { state.step = 2; renderQ(true); return; }
+    if (state.i < state.frames.length - 1) { state.i += 1; state.step = 1; renderProg(); renderQ(true); return; }
+    state.done = true; renderProg(); results();
+  }
+
+  function results() {
+    var total = state.pts.reduce(function (a, b) { return a + b; }, 0), max = state.frames.length * 2;
+    main.innerHTML = "";
+    var res = el("div", "sc-res");
+    var h = el("h3", "sc-q", "Round done"); h.tabIndex = -1; res.appendChild(h);
+    res.appendChild(el("p", "sc-big", total + " <small>/ " + max + "</small>"));
+    res.appendChild(el("p", "sc-step", "Principles in this round (right / asked)"));
+    var grid = el("div", "sc-letters");
+    var missed = [];
+    ORDER.forEach(function (L) {
+      var hit = state.letterHits[L];
+      var c = el("div", "sc-l" + (!hit ? " none" : (hit[0] < hit[1] ? " miss" : "")));
+      c.innerHTML = '<span class="badge">' + L + '</span><span class="n">' + LETTERS[L][0] + '</span><span class="r">' + (hit ? hit[0] + " / " + hit[1] : "–") + "</span>";
+      if (hit && hit[0] < hit[1]) missed.push(LETTERS[L][0]);
+      grid.appendChild(c);
+    });
+    res.appendChild(grid);
+    var tip = missed.length
+      ? "Go back to the BIOMECS map and tap <b>" + missed.map(esc).join("</b>, <b>") + "</b> in the explorer to see every cue that uses " + (missed.length > 1 ? "them" : "it") + "."
+      : "No principles missed. Try one skill on its own with the buttons above, or a fresh round.";
+    res.appendChild(el("p", "sc-tip", tip));
+    res.appendChild(el("p", "sc-tip", "<b>With players:</b> use the same two questions on a partner's phone clip. Pause on one phase, name the cue you see, then the principle behind it, and give feedback on that one cue only."));
+    var nav = el("div", "sc-nav");
+    var again = el("button", "sc-btn primary", "New round"); again.type = "button"; again.addEventListener("click", start);
+    nav.appendChild(el("span", "sc-score", "Frames are drawn at random each round."));
+    nav.appendChild(again);
+    res.appendChild(nav);
+    main.appendChild(res);
+    h.focus({ preventScroll: true });
+  }
+
+  // preload frames so taps feel instant
+  F.forEach(function (f) { var i = new Image(); i.src = "spot-the-cue/" + f.id + ".jpg"; });
+  renderFilter(); start();
+})();
+</script>
+</body>
+</html>
