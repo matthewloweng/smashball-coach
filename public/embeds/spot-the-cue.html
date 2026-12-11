@@ -151,7 +151,7 @@ body { padding: 8px; }
     ["c6-recovery", "c6", "Recovery", "O", "Two-foot landing, knees bent. It protects your knees and ankles, so make it the habit.", "Two feet share the landing force and protect knees and ankles."]
   ].map(function (r) { return { id: r[0], skill: r[1], phase: r[2], letter: r[3], cue: r[4], why: r[5] }; });
   // Frames that look alike in a still photo: never offered as each other's distractor.
-  var LOOKALIKE = [["c2-recovery", "c2-setup"], ["c1-zone", "c1-recovery"], ["c6-impact", "c6-zone"]];
+  var LOOKALIKE = [["c2-recovery", "c2-setup"], ["c1-zone", "c1-recovery"], ["c6-impact", "c6-zone"], ["c4-setup", "c4-recovery"]];
   function lookalike(a, b) { return LOOKALIKE.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); }); }
 
   var ROUND = 6;
