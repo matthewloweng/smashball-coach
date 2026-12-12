@@ -409,12 +409,14 @@
   const SWING = [-4.4, 2.2]; // partner swings from behind the 3 m line
   const TIPAT = [-1.1, 1.6]; // partner tips from near the net
   const BASE = [7.0, 2.25]; // digger's defensive base
-  const two = { scorehot: "Middle = 2", hit: "Middle = 2" };
+  // 0-4 dig rating (the team's pass numbers). 4 and 3 only count if the dig goes higher than the antenna.
+  // Target zone (4): a ball and a half (about 0.3 m) to 2 m off the net. In front of the 3 m line but outside it (or tight): 3.
+  const four = { scorehot: "4", hit: "4" };
 
   window.GAME_T7 = {
     code: "T7",
     name: "Dig and overhead save",
-    alt: "Animated top-down diagram of the dig and overhead save assessment task on half a volleyball court: a partner attacks 10 balls, 5 swings from behind the 3 m line and 5 tips. A dig that stays up scores 1 and a dig high to the middle scores 2, out of a maximum of 20.",
+    alt: "Animated top-down diagram of the dig and overhead save assessment task on half a volleyball court: a partner attacks 10 balls, 5 swings from behind the 3 m line and 5 tips. Each dig is rated 0 to 4, out of 40: 4 = higher than the antenna and in the target zone, a ball and a half to 2 m off the net, so the setter has every option including the middle; 3 = higher than the antenna and in front of the 3 m line but outside the target zone or tight on the net, so no middle; 2 = high but behind the 3 m line; 1 = kept up but low, a scramble; 0 = floor, shank or over the net.",
     bounds: { u0: -5.4, u1: 9.9, v0: -1.25, v1: 5.9 },
     courts: [
       { u0: -9, u1: 9, v0: 0, v1: 4.5 },
@@ -425,10 +427,15 @@
       { u: -3, v0: 0, v1: 4.5, label: "3 m" },
       { u: 3, v0: 0, v1: 4.5, label: "3 m" },
     ],
-    zones: [{ id: "mid", u0: 3.0, u1: 6.0, v0: 1.2, v1: 3.3, state: "scorehot", labels: two }],
+    zones: [
+      { id: "three", u0: 0, u1: 3.0, v0: 0, v1: 4.5, state: "rule", labels: {} },
+      { id: "tz", u0: 0.3, u1: 2.0, v0: 0.75, v1: 3.75, state: "scorehot", labels: four },
+    ],
     texts: [
       { u: -2.7, v: -0.65, text: "PARTNER'S SIDE" },
-      { u: 4.5, v: -0.65, text: "DIGGER'S SIDE: DIG STAYS UP = 1" },
+      { u: 4.5, v: -0.65, text: "DIGGER'S SIDE" },
+      { u: 2.5, v: 4.25, text: "3" },
+      { u: 6.0, v: 4.25, text: "2 if high" },
       { u: -2.7, v: 5.45, text: "A second pair works on this half" },
       { u: 4.5, v: 5.45, text: "(antenna splits the net)" },
     ],
@@ -440,49 +447,50 @@
     board0: { n: 0, sc: 0, type: "" },
     renderBoard: (bd) =>
       `<span class="bd">Attack <b>${bd.n}</b> / 10${bd.type ? " &middot; " + bd.type : ""}</span>` +
-      `<span class="bd">Score <b>${bd.sc}</b> / 20</span>`,
+      `<span class="bd">Score <b>${bd.sc}</b> / 40</span>`,
     scenes: ["1. Set-up", "2. Swings", "3. Tips", "4. What do you score?"],
     legend: [
       ["kA", "Digger doing the task (D)"], ["kC", "Partner who attacks (H)"], ["kBall", "Ball"],
-      ["kAtkC", "Swing or tip"], ["kPass", "Dig or toss"], ["kTwo", "Dug high to here = 2"],
+      ["kAtkC", "Swing or tip"], ["kPass", "Dig or toss"], ["kTwo", "Target zone: 4 if higher than the antenna"],
+      ["kRule", "In front of the 3 m line, outside the target zone: 3 if higher than the antenna"],
     ],
     steps: [
       // 1. Set-up
-      { scene: 0, dur: 2200, hold: 800, cap: "Assessment task: a partner attacks 10 balls, 5 swings from behind the 3 m line, then 5 tips. The digger starts at a defensive base." },
-      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "A dig that stays up = 1. A dig high to the middle of the court = 2." },
-      // 2. Swings. Attack 1: dug to the middle.
+      { scene: 0, dur: 2200, hold: 800, cap: "Assessment task: a partner attacks 10 balls, 5 swings from behind the 3 m line, then 5 tips. The digger starts at a defensive base. Rate each dig 0 to 4, like a pass." },
+      { scene: 0, dur: 900, hold: 4200, tag: "What do you score?", cap: "4: higher than the antenna, in the target zone (a ball and a half to 2 m off the net), middle open. 3: higher than the antenna, in front of the 3 m line but outside the zone or tight: no middle. 2: high, behind the 3 m line. 1: kept up but low, a scramble. 0: floor, shank or over." },
+      // 2. Swings. Attack 1: a 4 dig.
       { scene: 1, dur: 800, tag: "I · Inertia", cap: "Attack 1, a swing. Eyes on the hitter's arm, hand, then ball. Stop and be still as the hitter contacts...",
         ball: { to: [-4.05, 2.25], h: 0.5, endH: 2.4, kind: "set" }, board: { n: 1, type: "Swing" } },
       { scene: 1, dur: 650, hold: 250, tag: "I · Inertia", cap: "Attack 1, a swing. Eyes on the hitter's arm, hand, then ball. Stop and be still as the hitter contacts...",
         ball: { to: BASE, h: 0.1, endH: 0.7, kind: "attackC" } },
-      { scene: 1, dur: 1400, hold: 1300, burst: true, tag: "M · Momentum", cap: "...then soft shoulders, no arm swing, to take speed off the ball. Dug high to the middle: 2 points.",
-        ball: { to: [4.2, 2.8], h: 3.2, kind: "pass" }, zones: { mid: "hit" }, board: { sc: 2 }, callout: [4.5, 4.95, "Middle = 2"] },
-      // Attack 2: overhead save that stays up.
+      { scene: 1, dur: 1500, hold: 1300, burst: true, tag: "M · Momentum", cap: "...then soft shoulders, no arm swing, to take speed off the ball. Higher than the antenna, into the target zone: a 4 dig.",
+        ball: { to: [1.3, 2.3], h: 3.6, kind: "pass" }, zones: { tz: "hit" }, board: { sc: 4 }, callout: [1.3, 4.95, "4 dig"] },
+      // Attack 2: overhead save that reaches the zone but stays low.
       { scene: 1, dur: 900, cap: "Attack 2, a swing at head height.",
-        ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, zones: { mid: "scorehot" }, board: { n: 2 } },
+        ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, zones: { tz: "scorehot" }, board: { n: 2 } },
       { scene: 1, dur: 800, cap: "Attack 2, a swing at head height.", ball: { to: [-4.05, 2.25], h: 0.5, endH: 2.4, kind: "set" } },
       { scene: 1, dur: 650, hold: 250, tag: "S · Stability", cap: "Too high for a platform: hands together, palms up, locked for an overhead save...",
         ball: { to: BASE, h: 0.1, endH: 1.9, kind: "attackC" } },
-      { scene: 1, dur: 1300, hold: 1300, burst: true, tag: "S · Stability", cap: "...the ball stays up but goes wide of the middle: 1 point.",
-        ball: { to: [7.9, 4.0], h: 2.4, kind: "pass" }, board: { sc: 3 }, callout: [7.0, 4.15, "Stays up = 1"] },
-      // 3. Tips. Attack 6: tip dug to the middle.
-      { scene: 2, dur: 1300, hold: 700, cap: "After 5 swings: 7 points. For the 5 tips the partner moves up to the net.",
-        ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, moves: { P: TIPAT }, board: { n: 5, sc: 7, type: "" } },
+      { scene: 1, dur: 1100, hold: 1500, burst: true, tag: "S · Stability", cap: "...the ball reaches the zone but stays lower than the antenna, so the setter can't get under it: a scramble, 1 point.",
+        ball: { to: [1.6, 3.1], h: 0.6, kind: "pass" }, board: { sc: 5 }, callout: [1.6, 4.95, "Low = 1"] },
+      // 3. Tips. Attack 6: a 3 dig.
+      { scene: 2, dur: 1300, hold: 700, cap: "After 5 swings: 14 points. For the 5 tips the partner moves up to the net.",
+        ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, moves: { P: TIPAT }, board: { n: 5, sc: 14, type: "" } },
       { scene: 2, dur: 800, cap: "Attack 6, a tip. The digger is still at contact, then moves.",
         ball: { to: [-0.75, 1.65], h: 0.5, endH: 2.4, kind: "set" }, board: { n: 6, type: "Tip" } },
       { scene: 2, dur: 1000, tag: "O · Opposite force", cap: "Get the ball in front of the body, between the knees, so it rebounds up and forward...",
         ball: { to: [1.8, 3.4], h: 0.6, endH: 0.7, kind: "attackC" }, moves: { D: [1.8, 3.4] }, delay: { D: 0.15 } },
-      { scene: 2, dur: 1300, hold: 1200, burst: true, tag: "O · Opposite force", cap: "...and high to the middle: 2 points.",
-        ball: { to: [4.7, 2.8], h: 3.0, kind: "pass" }, zones: { mid: "hit" }, board: { sc: 9 }, callout: [4.5, 4.95, "Middle = 2"] },
+      { scene: 2, dur: 1300, hold: 1300, burst: true, tag: "O · Opposite force", cap: "...high, in front of the 3 m line, but outside the target zone, so the setter has no middle: a 3 dig.",
+        ball: { to: [2.55, 1.2], h: 3.2, kind: "pass" }, board: { sc: 17 }, callout: [2.55, 3.35, "3 dig"] },
       // Attack 7: tip that is not kept up.
       { scene: 2, dur: 1000, tag: "B · Balance", cap: "Back to a low, wide defensive base before every attack.",
-        moves: { D: BASE }, ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, zones: { mid: "scorehot" }, board: { n: 7 } },
+        moves: { D: BASE }, ball: { to: TIPAT, h: 2.4, endH: 1.2, kind: "hidden" }, board: { n: 7 } },
       { scene: 2, dur: 800, cap: "Attack 7, a tip short to the corner.", ball: { to: [-0.75, 1.65], h: 0.5, endH: 2.4, kind: "set" } },
       { scene: 2, dur: 1000, hold: 1300, burst: true, cap: "The digger is late and the ball hits the floor: 0 points.",
         ball: { to: [1.4, 1.3], h: 0.6, kind: "attackC" }, moves: { D: [2.6, 1.9] }, delay: { D: 0.15 }, callout: [1.6, 3.75, "Floor = 0"] },
       // 4. What do you score?
-      { scene: 3, dur: 1200, hold: 2400, tag: "What do you score?", cap: "After all 10 attacks: 14 / 20. Write down the points from 10 attacks (max 20).",
-        moves: { D: BASE, P: SWING }, ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, board: { n: 10, sc: 14, type: "" }, callout: [-1.9, 3.95, "Score 14 / 20"] },
+      { scene: 3, dur: 1200, hold: 2400, tag: "What do you score?", cap: "After all 10 attacks: 25 / 40. Write down the total from 10 attacks (max 40).",
+        moves: { D: BASE, P: SWING }, ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, board: { n: 10, sc: 25, type: "" }, callout: [-1.9, 3.95, "Score 25 / 40"] },
     ],
   };
 })();

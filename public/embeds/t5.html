@@ -411,90 +411,156 @@
     document.head.appendChild(s);
   }
 
-  const START = [-4.3, 0.9]; // hitter's approach start
-  const SETTER = [-0.7, 3.7];
-  const BLOCK = [0.55, 1.05]; // blocker's base, an elbow's length from the net
-  const two = { scorehot: "Hoop = 2", hit: "Hoop = 2" };
-  const twoC = { scorehot: "Corner = 2", hit: "Corner = 2" };
+  // Full court. Hitters' side on the left (u < 0), facing the net; small v = their left sideline.
+  // Pool noodles (optional, when no blockers): extra styles for this card only.
+  if (typeof document !== "undefined" && !document.getElementById("t5-full-css")) {
+    const s2 = document.createElement("style");
+    s2.id = "t5-full-css";
+    s2.textContent =
+      ".ca .ca-z-noodle rect{fill:#ff7fa8;stroke:#c2185b;stroke-width:1.5}" +
+      ".ca .ca-k.kNoodle{border-radius:2px;width:8px;height:16px;background:#ff7fa8;border:1.5px solid #c2185b}";
+    document.head.appendChild(s2);
+  }
+  const S1 = [-0.8, 5.3], S2 = [-0.8, 6.3]; // setter 1 (front sets to the left side), setter 2 (backsets to the right side)
+  const LWAIT = [-4.6, 1.3], RWAIT = [-4.6, 7.8], LIB = [-6.2, 4.5]; // left-side hitter, right-side hitter, libero (middle back)
+  const LHIT = [-1.3, 1.05], RHIT = [-1.3, 7.95]; // where each hitter contacts the ball
+  const LSET = [-0.9, 1.0], RSET = [-0.9, 8.0]; // set location
+  const LAPP = [[-2.9, 1.1], LHIT], RAPP = [[-2.9, 7.9], RHIT]; // approach paths
+  const BLK = [0.55, 1.05], BRK = [0.55, 7.95]; // partner blockers, across from each hitter
+  const DWAIT = [9.45, 9.25], DDEEP = [6.6, 4.5], DUP = [3.6, 4.5]; // defender: off court, deep, shifted up
+  const CA = [8.25, 0.75], CB = [8.25, 8.25]; // deep corners: A (the left-side hitter's line), B (the left-side hitter's cross)
+  const TMID = [1.85, 4.5], TBR = [1.85, 7.95]; // tip spots: short middle, just behind the right-side blocker
+  const back = (sc, cap, extra) => Object.assign({ scene: sc, dur: 1000, cap, roles: { BL: "C", BR: "C" }, moves: { LH: LWAIT, RH: RWAIT }, ball: { to: S1, h: 1.4, endH: 1.8, kind: "hidden" } }, extra || {});
+  // full feed to the left side: setter 1 down ball -> left side passes -> setter 1 sets
+  const feedL = (sc, tag, cap) => [
+    { scene: sc, dur: 900, tag, cap, ball: { to: [LWAIT[0] + 0.3, LWAIT[1]], h: 1.0, endH: 0.8, kind: "serve" } },
+    { scene: sc, dur: 900, tag, cap, ball: { to: S1, h: 2.0, endH: 2.4, kind: "pass" } },
+    { scene: sc, dur: 1000, tag, cap, ball: { to: LSET, h: 1.6, endH: 2.4, kind: "set" }, moves: { LH: LAPP } },
+  ];
+  // full feed to the right side: setter 2 down ball -> libero passes -> setter 2 backsets
+  const feedR = (sc, tag, cap) => [
+    { scene: sc, dur: 900, tag, cap, ball: { to: [LIB[0] + 0.3, LIB[1]], h: 1.0, endH: 0.8, kind: "serve" } },
+    { scene: sc, dur: 1000, tag, cap, ball: { to: S2, h: 2.4, endH: 2.4, kind: "pass" } },
+    { scene: sc, dur: 1000, tag, cap, ball: { to: RSET, h: 1.4, endH: 2.4, kind: "set" }, moves: { RH: RAPP } },
+  ];
+  // short feed (same as above, set only)
+  const setL = (sc, tag, cap, board) => ({ scene: sc, dur: 1000, tag, cap, ball: { to: LSET, h: 1.6, endH: 2.4, kind: "set" }, moves: { LH: LAPP }, board });
+  const setR = (sc, tag, cap, board) => ({ scene: sc, dur: 1000, tag, cap, ball: { to: RSET, h: 1.4, endH: 2.4, kind: "set" }, moves: { RH: RAPP }, board });
+  const jump = (sc, tag, cap, who) => ({ scene: sc, dur: 200, tag, cap, roles: { [who]: "K" } });
+  const two = (lbl) => ({ scorehot: lbl, hit: lbl });
+  const cell = (k, name, bd) => `<span class="bd">${name} <b>${bd[k][0]}</b> / 20 &middot; shot ${bd[k][1]}</span>`;
 
   window.GAME_T5 = {
     code: "T5",
     name: "Tip and roll shot",
-    alt: "Animated top-down diagram of the tip and roll shot assessment task on half a volleyball court: a partner sets 10 balls, the hitter alternates tips and roll shots against a partner blocker. A tip onto the hoop in front of the 3 m line scores 2, a roll into the back corner scores 2, any other ball in court scores 1 and a blocked ball scores 0, out of a maximum of 20.",
-    bounds: { u0: -5.4, u1: 9.9, v0: -1.25, v1: 5.9 },
-    courts: [
-      { u0: -9, u1: 9, v0: 0, v1: 4.5 },
-      { u0: -9, u1: 9, v0: 4.5, v1: 9, faint: true },
-    ],
-    net: { v0: -0.9, v1: 9.5, posts: [-0.9], antennas: [0, 4.5] },
+    alt: "Animated top-down diagram of the tip and roll shot assessment task on a full volleyball court. Hitters attack from the left side and the right side. Setter 1 hits a down ball to the left-side hitter, who passes it back, and setter 1 sets the left side. Setter 2 hits a down ball to the libero in the middle back, who passes it back, and setter 2 backsets the right side. With only one setter, every down ball goes to the libero. A partner blocker stands across from each hitter; with no blockers, pool noodles taped to each end of the net give a visual block. Each hitter takes 10 shots, alternating tip and roll, and both shots go just over the block's hands. Scoring, out of 20: a tip into the short middle or just behind the blocker = 2, a roll into either deep corner of the court (line or cross) = 2, any other ball in court = 1, blocked = 0. A roll that floats high over the block still scores 1 but would be an easy dig in a game. A level-up scene adds a defender: when the defender plays deep, the hitter tips short; when the defender shifts up after a few tips, the hitter rolls to a deep corner behind them.",
+    bounds: { u0: -9.4, u1: 9.85, v0: -1.0, v1: 9.6 },
+    courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
+    net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
     lines: [
-      { u: -3, v0: 0, v1: 4.5, label: "3 m" },
-      { u: 3, v0: 0, v1: 4.5, label: "3 m" },
+      { u: -3, v0: 0, v1: 9, label: "3 m" },
+      { u: 3, v0: 0, v1: 9, label: "3 m" },
     ],
     zones: [
-      { id: "hoop", u0: 1.1, u1: 2.8, v0: 2.3, v1: 3.7, state: "scorehot", labels: two },
-      { id: "corner", u0: 6.6, u1: 9, v0: 2.4, v1: 4.5, state: "scorehot", labels: twoC },
+      { id: "tipMid", u0: 0.95, u1: 2.75, v0: 3.6, v1: 5.4, state: "scorehot", labels: two("Tip = 2") },
+      { id: "tipL", u0: 1.1, u1: 2.6, v0: 0.3, v1: 1.8, state: "scorehot", labels: two("Tip = 2") },
+      { id: "tipR", u0: 1.1, u1: 2.6, v0: 7.2, v1: 8.7, state: "scorehot", labels: two("Tip = 2") },
+      { id: "cornerA", u0: 7.5, u1: 9, v0: 0, v1: 1.5, state: "scorehot", labels: two("Deep = 2") },
+      { id: "cornerB", u0: 7.5, u1: 9, v0: 7.5, v1: 9, state: "scorehot", labels: two("Deep = 2") },
+      { id: "noodleL", u0: 0.04, u1: 0.26, v0: 0, v1: 1.6, state: "noodle", labels: {} },
+      { id: "noodleR", u0: 0.04, u1: 0.26, v0: 7.4, v1: 9, state: "noodle", labels: {} },
     ],
     texts: [
-      { u: -2.7, v: -0.65, text: "HITTER'S SIDE" },
-      { u: 4.5, v: -0.65, text: "TARGET SIDE: ANY OTHER BALL IN COURT = 1" },
-      { u: -2.7, v: 5.45, text: "A second group works on this half" },
-      { u: 4.5, v: 5.45, text: "(antenna splits the net)" },
+      { u: -4.5, v: -0.6, text: "HITTERS' SIDE" },
+      { u: 4.5, v: -0.6, text: "TARGET SIDE: ANY OTHER BALL IN COURT = 1" },
     ],
     players: [
-      { id: "H", role: "A", at: START, label: "H" },
-      { id: "S", role: "C", at: SETTER, label: "S" },
-      { id: "BL", role: "C", at: BLOCK, label: "B" },
+      { id: "LH", role: "A", at: LWAIT, label: "H" },
+      { id: "RH", role: "A", at: RWAIT, label: "H" },
+      { id: "S1", role: "C", at: S1, label: "S1" },
+      { id: "S2", role: "C", at: S2, label: "S2" },
+      { id: "LI", role: "C", at: LIB, label: "L" },
+      { id: "BL", role: "C", at: BLK, label: "B" },
+      { id: "BR", role: "C", at: BRK, label: "B" },
+      { id: "D", role: "W", at: DWAIT, label: "D" },
     ],
-    ballAt: SETTER,
-    board0: { n: 0, sc: 0, type: "" },
-    renderBoard: (bd) =>
-      `<span class="bd">Shot <b>${bd.n}</b> / 10${bd.type ? " &middot; " + bd.type : ""}</span>` +
-      `<span class="bd">Score <b>${bd.sc}</b> / 20</span>`,
-    scenes: ["1. Set-up", "2. Tip and roll", "3. Blocked or in", "4. What do you score?"],
+    ballAt: S1,
+    // per hitter: [points, shots taken]
+    board0: { L: [0, 0], R: [0, 0] },
+    renderBoard: (bd) => cell("L", "Left side", bd) + cell("R", "Right side", bd),
+    scenes: ["1. Set-up", "2. Left side", "3. Right side", "4. Blocked, floated", "5. Score", "6. Level up"],
     legend: [
-      ["kA", "Hitter doing the task (H)"], ["kC", "Partners: setter (S) and blocker (B)"], ["kJumpC", "Blocker jumping"],
-      ["kBall", "Ball"], ["kAtkA", "Tip or roll"], ["kAtkC", "Blocked ball"], ["kPass", "Set"], ["kTwo", "Target: lands here = 2"],
+      ["kA", "Hitters: left side (top), right side (bottom)"], ["kC", "Setters S1, S2, libero L, blockers B"], ["kJumpC", "Blocker jumping"],
+      ["kNoodle", "Pool noodle (no blockers)"], ["kB", "Defender (level up)"], ["kAtkA", "Tip or roll"], ["kAtkC", "Blocked"], ["kPass", "Down ball, pass, set"], ["kTwo", "Scores 2"],
     ],
     steps: [
       // 1. Set-up
-      { scene: 0, dur: 2200, hold: 1300, cap: "Assessment task: a partner sets 10 balls. The hitter alternates tip, roll, tip, roll against a partner blocker." },
-      { scene: 0, dur: 900, hold: 2600, tag: "What do you score?", cap: "Tip onto the hoop in front of the 3 m line = 2. Roll into the back corner = 2. Any other ball in court = 1. Blocked = 0." },
-      // 2. Tip and roll. Shot 1: tip onto the hoop.
-      { scene: 1, dur: 1000, tag: "I · Inertia", cap: "Shot 1, a tip. Same approach and arm draw as a full swing, so the blocker can't read it.",
-        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 1, type: "Tip" } },
-      { scene: 1, dur: 200, tag: "S · Stability", cap: "Stiff fingertips push the ball up and over the block onto the hoop: 2 points.", roles: { BL: "K" } },
-      { scene: 1, dur: 750, hold: 1300, burst: true, tag: "S · Stability", cap: "Stiff fingertips push the ball up and over the block onto the hoop: 2 points.",
-        ball: { to: [2.15, 2.65], h: 0.6, kind: "attackA" }, zones: { hoop: "hit" }, board: { sc: 2 }, callout: [4.5, 2.75, "Hoop = 2"] },
-      { scene: 1, dur: 1100, tag: "O · Opposite force", cap: "Land on two feet with bent knees, then cover. Back out for shot 2, a roll.",
-        roles: { BL: "C" }, moves: { H: START }, zones: { hoop: "scorehot" }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
-      // Shot 2: roll into the corner.
-      { scene: 1, dur: 1000, cap: "Shot 2, a roll. The approach looks the same again.",
-        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 2, type: "Roll" } },
-      { scene: 1, dur: 200, tag: "M · Momentum", cap: "Open hand under the ball and a slow arm: less momentum, lifted over the block into the deep corner. 2 points.", roles: { BL: "K" } },
-      { scene: 1, dur: 1300, hold: 1300, burst: true, tag: "M · Momentum", cap: "Open hand under the ball and a slow arm: less momentum, lifted over the block into the deep corner. 2 points.",
-        ball: { to: [8.0, 3.05], h: 1.5, kind: "attackA" }, zones: { corner: "hit" }, board: { sc: 4 }, callout: [5.0, 3.75, "Corner = 2"] },
-      // 3. Blocked or in. Shot 3: tip into the block.
-      { scene: 2, dur: 1000, cap: "Shot 3, a tip. This set is tight to the net.",
-        roles: { BL: "C" }, zones: { corner: "scorehot" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
-      { scene: 2, dur: 1000, cap: "Shot 3, a tip. This set is tight to the net.",
-        ball: { to: [-0.55, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-0.9, 1.05]] }, board: { n: 3, type: "Tip" } },
-      { scene: 2, dur: 200, tag: "B · Balance", cap: "The hitter lets the ball drop and tips it straight into the blocker's hands...", roles: { BL: "K" } },
-      { scene: 2, dur: 350, tag: "B · Balance", cap: "The hitter lets the ball drop and tips it straight into the blocker's hands...",
-        ball: { to: [0.05, 1.05], h: 0.1, endH: 2.7, kind: "attackA" } },
-      { scene: 2, dur: 500, hold: 1400, burst: true, tag: "B · Balance", cap: "...blocked: 0 points. Contact high and in front, over the block's hands.",
-        ball: { to: [-2.1, 3.2], h: 0.3, kind: "attackC" }, callout: [-2.5, 3.2, "Blocked = 0"] },
-      // Shot 4: roll short of the corner.
-      { scene: 2, dur: 1000, cap: "Shot 4, a roll.",
-        roles: { BL: "C" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" } },
-      { scene: 2, dur: 1000, cap: "Shot 4, a roll.",
-        ball: { to: [-0.9, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { H: [[-2.8, 0.95], [-1.25, 1.05]] }, board: { n: 4, type: "Roll" } },
-      { scene: 2, dur: 200, cap: "It clears the block but lands short of the corner. Any other ball in court: 1 point.", roles: { BL: "K" } },
-      { scene: 2, dur: 1250, hold: 1400, burst: true, cap: "It clears the block but lands short of the corner. Any other ball in court: 1 point.",
-        ball: { to: [5.0, 1.7], h: 1.4, kind: "attackA" }, board: { sc: 5 }, callout: [5.0, 1.7, "In court = 1"] },
-      // 4. What do you score?
-      { scene: 3, dur: 1200, hold: 3300, tag: "What do you score?", cap: "After all 10 shots: 14 / 20. Count the points from 10 shots (max 20) and write the total down.",
-        roles: { BL: "C" }, moves: { H: START }, ball: { to: SETTER, h: 1.4, endH: 1.8, kind: "hidden" }, board: { n: 10, type: "", sc: 14 }, callout: [-2.6, 3.0, "Score 14 / 20"] },
+      { scene: 0, dur: 2400, hold: 1600, cap: "Assessment task on a full court. Hitters on the left side and the right side each take 10 shots, alternating tip and roll. Both shots go just over the block's hands, not high over it." },
+      { scene: 0, dur: 900, hold: 2800, cap: "Two setters: S1 feeds and sets the left side; S2 feeds the libero (L) and backsets the right side. With one setter, every down ball goes to the libero. No blockers? Tape pool noodles to each end of the net as a block to hit around." },
+      { scene: 0, dur: 900, hold: 2800, tag: "What do you score?", cap: "Tip into the short middle or just behind the blocker = 2. Roll into either deep corner, line or cross = 2. Any other ball in court = 1. Blocked = 0." },
+
+      // 2. Left side. Shot 1: tip to the short middle.
+      ...feedL(1, "", "Left side: S1 hits a down ball to the hitter, who passes it back. S1 sets the left side."),
+      jump(1, "I · Inertia", "Shot 1, a tip. Same approach and arm draw as a full swing, so the blocker can't read it.", "BL"),
+      { scene: 1, dur: 800, hold: 1300, burst: true, tag: "S · Stability", cap: "Stiff fingertips push the ball just over the block's hands into the short middle: 2 points.",
+        ball: { to: TMID, h: 0.5, kind: "attackA" }, zones: { tipMid: "hit" }, board: { L: [2, 1] }, callout: [TMID[0] + 2.8, TMID[1] + 0.2, "Tip = 2"] },
+      back(1, "Land on two feet with bent knees, then cover. Back out for shot 2, a roll.", { tag: "O · Opposite force", zones: { tipMid: "scorehot" } }),
+      // Shot 2: roll just over the hands to the deep cross corner.
+      setL(1, "", "Shot 2, a roll. Same feed, and the approach looks the same again."),
+      jump(1, "M · Momentum", "A shorter, slower arm than a full swing, open hand rolling over the top of the ball...", "BL"),
+      { scene: 1, dur: 350, tag: "M · Momentum", cap: "A shorter, slower arm than a full swing, open hand rolling over the top of the ball...",
+        ball: { to: [0.45, 1.6], h: 0.1, endH: 2.55, kind: "attackA" }, callout: [2.2, 2.6, "Just over the hands"] },
+      { scene: 1, dur: 1100, hold: 1400, burst: true, tag: "M · Momentum", cap: "...so it stays low over the block and dips into the deep cross corner fast. The defense has less time to read it: 2 points.",
+        ball: { to: CB, h: 0.5, kind: "attackA" }, zones: { cornerB: "hit" }, board: { L: [4, 2] }, callout: [5.2, 8.6, "Deep cross = 2"] },
+
+      // 3. Right side (backset). Shot 1: tip just behind the blocker.
+      back(2, "Right side: S2 hits a down ball to the libero in the middle back...", { zones: { cornerB: "scorehot" }, ball: { to: S2, h: 1.4, endH: 1.8, kind: "hidden" } }),
+      ...feedR(2, "", "...the libero passes it back, and S2 backsets the right side."),
+      jump(2, "I · Inertia", "Shot 1, a tip. The full approach hides it until the last moment...", "BR"),
+      { scene: 2, dur: 650, hold: 1300, burst: true, tag: "S · Stability", cap: "...then stiff fingertips drop it just over the block's hands, right behind the blocker: 2 points.",
+        ball: { to: TBR, h: 0.45, kind: "attackA" }, zones: { tipR: "hit" }, board: { R: [2, 1] }, callout: [TBR[0] + 2.8, TBR[1] - 0.4, "Tip = 2"] },
+      back(2, "Back out for shot 2, a roll.", { zones: { tipR: "scorehot" }, ball: { to: S2, h: 1.4, endH: 1.8, kind: "hidden" } }),
+      // Shot 2: roll over the outside hand, high line to the deep line corner.
+      setR(2, "", "Shot 2, a roll. Same feed and backset."),
+      jump(2, "M · Momentum", "Slower arm, open hand over the top: high line, just over the blocker's outside hand...", "BR"),
+      { scene: 2, dur: 350, tag: "M · Momentum", cap: "Slower arm, open hand over the top: high line, just over the blocker's outside hand...",
+        ball: { to: [0.45, 8.45], h: 0.1, endH: 2.55, kind: "attackA" } },
+      { scene: 2, dur: 1000, hold: 1400, burst: true, tag: "M · Momentum", cap: "...and down into the deep line corner: 2 points.",
+        ball: { to: CB, h: 0.45, kind: "attackA" }, zones: { cornerB: "hit" }, board: { R: [4, 2] }, callout: [5.0, 6.9, "Deep line = 2"] },
+
+      // 4. Blocked or floated. Left side shot 3: tip into the block.
+      back(3, "Left side, shot 3, a tip. This set is tight to the net.", { zones: { cornerB: "scorehot" } }),
+      { scene: 3, dur: 1000, cap: "Left side, shot 3, a tip. This set is tight to the net.", ball: { to: [-0.55, 1.0], h: 1.6, endH: 2.4, kind: "set" }, moves: { LH: [[-2.9, 1.1], [-0.9, 1.05]] } },
+      jump(3, "B · Balance", "The hitter lets the ball drop and tips it straight into the blocker's hands...", "BL"),
+      { scene: 3, dur: 350, tag: "B · Balance", cap: "The hitter lets the ball drop and tips it straight into the blocker's hands...", ball: { to: [0.05, 1.05], h: 0.1, endH: 2.7, kind: "attackA" } },
+      { scene: 3, dur: 500, hold: 1400, burst: true, tag: "B · Balance", cap: "...blocked: 0 points. Contact high and in front, so the ball clears the block's hands.",
+        ball: { to: [-2.3, 2.6], h: 0.3, kind: "attackC" }, board: { L: [4, 3] }, callout: [-3.4, 3.6, "Blocked = 0"] },
+      // Right side shot 3: a roll that floats high.
+      back(3, "Right side, shot 3, a roll.", { ball: { to: S2, h: 1.4, endH: 1.8, kind: "hidden" } }),
+      setR(3, "", "Right side, shot 3, a roll."),
+      jump(3, "", "Too much lift: the roll floats high over the block and lands mid-court...", "BR"),
+      { scene: 3, dur: 1700, hold: 1700, burst: true, cap: "...in court, so 1 point, but a high floater hangs in the air. In a game that's an easy dig. Keep it just over the hands.",
+        ball: { to: [5.0, 6.4], h: 2.6, kind: "attackA" }, board: { R: [5, 3] }, callout: [5.0, 6.4, "Floater = 1"] },
+
+      // 5. What do you score?
+      back(4, "After 10 shots each: left side 14 / 20, right side 13 / 20. Each hitter counts their own points (max 20) and writes the total down. Swap roles so everyone hits, sets, blocks and feeds.",
+        { tag: "What do you score?", dur: 1200, hold: 3600, board: { L: [14, 10], R: [13, 10] } }),
+
+      // 6. Level up: a partner defends the target side. Read them before each shot. Not scored.
+      { scene: 5, dur: 1600, hold: 1200, cap: "Level up (not scored): a partner defends the target side. Read where the defender stands before each shot.",
+        roles: { D: "B" }, moves: { D: [[9.4, 4.5], DDEEP] }, callout: [DDEEP[0], DDEEP[1] + 0.3, "Defender deep"] },
+      setL(5, "I · Inertia", "Left side. The defender is deep..."),
+      jump(5, "I · Inertia", "...so tip short. From deep, the defender can't get there in time.", "BL"),
+      { scene: 5, dur: 800, hold: 1300, burst: true, tag: "I · Inertia", cap: "...so tip short. From deep, the defender can't get there in time.",
+        ball: { to: TMID, h: 0.5, kind: "attackA" }, moves: { D: [4.1, 4.5] }, delay: { D: 0.35 }, zones: { tipMid: "hit" }, callout: [TMID[0], TMID[1] - 0.3, "Too late"] },
+      back(5, "After a few tips, the defender starts creeping up to cover them.", { moves: { LH: LWAIT, RH: RWAIT, D: DUP }, zones: { tipMid: "scorehot" }, hold: 1200, callout: [DUP[0], DUP[1] + 0.3, "Shifted up"] }),
+      setL(5, "M · Momentum", "Same feed, same approach..."),
+      jump(5, "M · Momentum", "...now roll just over the block's outside hand, high line to the deep corner behind the defender.", "BL"),
+      { scene: 5, dur: 350, tag: "M · Momentum", cap: "...now roll just over the block's outside hand, high line to the deep corner behind the defender.",
+        ball: { to: [0.45, 0.55], h: 0.1, endH: 2.55, kind: "attackA" } },
+      { scene: 5, dur: 1050, hold: 1600, burst: true, tag: "M · Momentum", cap: "Any shot into a deep corner, line or cross, is a very good shot. Mix tips and rolls so the defense can't sit on one.",
+        ball: { to: CA, h: 0.45, kind: "attackA" }, moves: { D: [5.8, 2.6] }, delay: { D: 0.3 }, zones: { cornerA: "hit" }, callout: [5.2, 2.6, "Deep line = 2"] },
+      back(5, "Swap roles so everyone hits, sets, blocks and defends.", { roles: { BL: "C", BR: "C", D: "W" }, moves: { LH: LWAIT, RH: RWAIT, D: [[9.4, 4.5], DWAIT] }, zones: { cornerA: "scorehot" }, dur: 1200, hold: 600 }),
     ],
   };
 })();

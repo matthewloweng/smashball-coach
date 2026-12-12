@@ -393,27 +393,32 @@
 })();
 
 window.GAME_T2 = (function () {
-  // Forearm pass task card (c2). Partner serves from the left end line; the passer receives on the right side.
+  // Forearm pass task card (c2). Partner serves from the left end line; three passers receive in a line on the right side.
   // Right team faces the net (toward -u), so its right sideline is v = 0. Setter spot: 2 m off the net, 3 m from the right sideline.
-  const SV = [-9.5, 3.2], BASE = [6.3, 4.6], SPOT = [2.0, 3.0];
+  // Passers stand in a line about 6 m off the net, one per 3 m lane: R (right), M (middle), L (left).
+  // 0-4 pass rating (the team's pass numbers). 4 and 3 only count if the pass goes higher than the antenna.
+  // Target zone (4): a ball and a half (about 0.3 m) to 2 m off the net, around the setter spot. In front of the 3 m line but outside it (or tight): 3.
+  const SV = [-9.5, 4.5], SPOT = [1.2, 3.0];
+  const BASE = { R: [6.3, 1.6], M: [6.3, 4.5], L: [6.3, 7.4] };
   const hand = [SV[0] + 0.2, SV[1] - 0.2];
-  const pips = (n) => `<b>${n}</b> / 10`;
-
-  // one rep = (ball back to the server) + serve to the passer + pass
+  const home = { R: BASE.R, M: BASE.M, L: BASE.L };
+  // one rep = (ball back to the server, passers back to base) + serve to the passer who takes it + pass
   function rep(o) {
     const out = [];
-    if (!o.first) out.push({ scene: 1, dur: 700, tag: o.tag, cap: o.cap, ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: { P: BASE }, zones: { hoop: "score" } });
-    out.push({ scene: 1, dur: o.sdur || 1150, tag: o.tag, cap: o.cap, ball: { to: o.recv, h: o.sh || 2.4, endH: 0.7, kind: "serve" }, moves: { P: o.recv }, delay: { P: 0.15 } });
+    if (!o.first) out.push({ scene: 1, dur: 700, tag: o.tag, cap: o.cap, ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: home, zones: { tz: "score" } });
+    const serve = { scene: 1, dur: o.sdur || 1150, tag: o.tag, cap: o.cap, ball: { to: o.recv, h: o.sh || 2.4, endH: 0.7, kind: "serve" }, moves: { [o.who]: o.recv }, delay: { [o.who]: 0.15 } };
+    if (o.call) serve.callout = o.call;
+    out.push(serve);
     const pass = { scene: 1, dur: 1000, hold: 900, burst: true, tag: o.tag, cap: o.cap2, ball: { to: o.to, h: o.ph || 2.2 }, board: o.board, callout: [o.to[0], o.to[1], o.res] };
-    if (o.hit) pass.zones = { hoop: "scorehot" };
+    if (o.hit) pass.zones = { tz: "scorehot" };
     out.push(pass);
     return out;
   }
-
+  const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4}</span>` : `<span class="bd">${k} &ndash;</span>`;
   return {
     code: "T2",
     name: "Forearm pass (serve receive and free ball)",
-    alt: "Animated top-down diagram of the forearm pass task card: a partner serves 10 balls from the far end line and the passer passes to a hoop at the setter spot, 2 m off the net and 3 m from the right sideline. A pass into the hoop scores 2, a settable pass in front of the 3 m line scores 1.",
+    alt: "Animated top-down diagram of the forearm pass task card: a partner serves 12 balls from the far end line to three passers standing in a line about 6 m off the net (right, middle and left lanes, 4 serves aimed at each lane). The passer who takes the serve rates the pass 0 to 4: 4 = higher than the antenna and in the target zone around the setter spot, a ball and a half to 2 m off the net, so the setter has every option including the middle; 3 = higher than the antenna and in front of the 3 m line but outside the target zone or tight on the net, so no middle; 2 = high but behind the 3 m line; 1 = kept up but low, a scramble; 0 = ace, shank or over the net. A serve into the seam between two passers is called with \"Mine!\". Each passer's score is out of 4 per serve they took, then the passers rotate one spot.",
     bounds: { u0: -11.0, u1: 10.2, v0: -1.4, v1: 9.8 },
     courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
     net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
@@ -422,51 +427,55 @@ window.GAME_T2 = (function () {
       { u: 3, v0: 0, v1: 9, label: "3 m" },
     ],
     zones: [
-      { id: "front", u0: 0, u1: 3, v0: 0, v1: 9, state: "rule", labels: { rule: "Settable = 1" } },
-      { id: "hoop", u0: SPOT[0] - 0.7, u1: SPOT[0] + 0.7, v0: SPOT[1] - 0.7, v1: SPOT[1] + 0.7, state: "score", labels: { score: "Hoop 2", scorehot: "Hoop 2" } },
+      { id: "three", u0: 0, u1: 3, v0: 0, v1: 9, state: "rule", labels: {} },
+      { id: "tz", u0: 0.3, u1: 2.0, v0: 1.5, v1: 4.5, state: "score", labels: { score: "4", scorehot: "4" } },
     ],
     texts: [
       { u: -4.5, v: -0.65, text: "PARTNER SERVES" },
-      { u: 6.0, v: -0.65, text: "PASSER'S SIDE (RIGHT SIDELINE ALONG THIS EDGE)" },
+      { u: 6.0, v: -0.65, text: "PASSERS' SIDE (RIGHT SIDELINE ALONG THIS EDGE)" },
+      { u: 1.5, v: 6.9, text: "3" },
+      { u: 7.6, v: 8.6, text: "2 if high" },
     ],
     players: [
-      { id: "S", role: "C", at: SV },
-      { id: "P", role: "A", at: BASE },
+      { id: "S", role: "C", at: SV, label: "S" },
+      { id: "R", role: "A", at: BASE.R, label: "R" },
+      { id: "M", role: "A", at: BASE.M, label: "M" },
+      { id: "L", role: "A", at: BASE.L, label: "L" },
     ],
-    roleLabel: { A: "P", C: "S" },
     ballAt: hand,
-    board0: { n: 0, s: 0 },
+    // per passer: [points, serves taken]
+    board0: { n: 0, R: [0, 0], M: [0, 0], L: [0, 0] },
     renderBoard: (bd) =>
-      `<span class="bd">Serves ${pips(bd.n)}</span>` +
-      `<span class="bd">Score <b>${bd.s}</b> / 20</span>`,
+      `<span class="bd">Serves <b>${bd.n}</b> / 12</span>` + cell("R", bd) + cell("M", bd) + cell("L", bd),
     scenes: ["1. Set-up", "2. Serve and pass", "3. Score"],
     legend: [
-      ["kA", "Passer (P)"], ["kC", "Partner serves (S)"], ["kBall", "Ball"], ["kPass", "Serve or pass"],
-      ["kScore", "Hoop at the setter spot = 2"], ["kRule", "Settable pass in front of the 3 m line = 1"],
+      ["kA", "Passers: right (R), middle (M), left (L)"], ["kC", "Partner serves (S)"], ["kBall", "Ball"], ["kPass", "Serve or pass"],
+      ["kScore", "Target zone at the setter spot: 4 if higher than the antenna"], ["kRule", "In front of the 3 m line, outside the target zone: 3 if higher than the antenna"],
     ],
     steps: [
-      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "Partner serves 10. Pass to the hoop at the setter spot, 2 m off the net and 3 m from the right sideline. Hoop = 2, settable in front of the 3 m line = 1.",
+      { scene: 0, dur: 2400, hold: 1400, tag: "Assessment task", cap: "Three passers in a line, about 6 m off the net. Partner serves 12, aiming 4 at each lane. Whoever takes the serve passes to the setter spot and rates the pass 0 to 4.",
         callout: [SPOT[0], SPOT[1] - 0.2, "Setter spot"] },
+      { scene: 0, dur: 900, hold: 4200, tag: "What do you score?", cap: "4: higher than the antenna, in the target zone (a ball and a half to 2 m off the net), middle open. 3: higher than the antenna, in front of the 3 m line but outside the zone or tight: no middle. 2: high, behind the 3 m line. 1: kept up but low, a scramble. 0: ace, shank or over." },
 
-      ...rep({ first: true, tag: "B · Balance", cap: "Recovery: back to your base, low, weight on the balls of the feet as the server tosses.",
-        cap2: "A low centre of mass over a wide base lets you move any way. Pass 1 lands in the hoop: 2.",
-        recv: BASE, to: SPOT, hit: true, res: "Hoop: 2", board: { n: 1, s: 2 } }),
-      ...rep({ tag: "I · Inertia", cap: "Set-up: read the server's shoulder and toss. Move early and stop before contact.",
-        cap2: "Only the platform angle decides where the ball goes. Settable in front of the 3 m line, but not in the hoop: 1.",
-        recv: [7.4, 7.2], to: [1.7, 6.5], res: "Settable: 1", board: { n: 2, s: 3 } }),
-      ...rep({ tag: "O · Opposite force", cap: "Impact point: forearms above the wrists, in front of the hips. Tilt the platform toward the setter.",
-        cap2: "The ball rebounds at about the angle it came in, so the tilt aims it. Into the hoop: 2.",
-        recv: [5.1, 1.8], to: SPOT, hit: true, res: "Hoop: 2", board: { n: 3, s: 5 } }),
-      ...rep({ tag: "S · Stability", cap: "Contact surface: thumbs together, elbows locked, one flat platform.",
-        cap2: "Elbows bend and the thumbs split, so the rebound is a guess. Off target: 0.",
-        recv: [6.1, 5.4], to: [4.6, 9.5], ph: 1.6, res: "Off target: 0", board: { n: 4 } }),
-      ...rep({ tag: "M · Momentum", cap: "Hitting zone against a hard serve: absorb with the legs, no arm swing.",
-        cap2: "Letting the platform give takes speed off the ball. Pass 5 drops in the hoop: 2.",
-        recv: [6.8, 3.4], sdur: 900, sh: 1.5, to: SPOT, hit: true, res: "Hoop: 2", board: { n: 5, s: 7 } }),
+      ...rep({ first: true, who: "M", tag: "B · Balance", cap: "Recovery: all three back to base, low, weight on the balls of the feet as the server tosses.",
+        cap2: "A low centre of mass over a wide base lets you move any way. M's pass goes higher than the antenna into the target zone: a 4 pass.",
+        recv: BASE.M, to: SPOT, ph: 3.2, hit: true, res: "4 pass", board: { n: 1, M: [4, 1] } }),
+      ...rep({ who: "M", call: [7.7, 5.6, "M: Mine!"], tag: "I · Inertia", cap: "Set-up: read the server's shoulder and toss. A serve into the seam: M calls it early, moves, and stops before contact.",
+        cap2: "Only the platform angle decides where the ball goes. High, in front of the 3 m line, but wide of the setter: no middle, a 3 pass.",
+        recv: [7.3, 3.0], to: [1.7, 6.5], ph: 3.0, res: "3 pass", board: { n: 2, M: [7, 2] } }),
+      ...rep({ who: "R", tag: "O · Opposite force", cap: "Impact point: forearms above the wrists, in front of the hips. Tilt the platform toward the setter.",
+        cap2: "The ball rebounds at about the angle it came in, so the tilt aims it. R's pass is high into the target zone: a 4 pass.",
+        recv: [5.1, 1.2], to: SPOT, ph: 3.2, hit: true, res: "4 pass", board: { n: 3, R: [4, 1] } }),
+      ...rep({ who: "L", tag: "S · Stability", cap: "Contact surface: thumbs together, elbows locked, one flat platform.",
+        cap2: "Elbows bend and the thumbs split, so the rebound is a guess. Shanked out: 0.",
+        recv: [6.9, 7.9], to: [4.6, 9.5], ph: 1.6, res: "Shank: 0", board: { n: 4, L: [0, 1] } }),
+      ...rep({ who: "L", tag: "M · Momentum", cap: "Hitting zone against a hard serve: absorb with the legs, no arm swing.",
+        cap2: "Letting the platform give takes speed off the ball. L's pass drops high into the target zone: a 4 pass.",
+        recv: [6.8, 6.6], sdur: 900, sh: 1.5, to: SPOT, ph: 3.2, hit: true, res: "4 pass", board: { n: 5, L: [4, 2] } }),
 
-      { scene: 2, dur: 1200, hold: 900, cap: "Serves 6 to 10 run the same way. This passer adds 6 more points.",
-        ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: { P: BASE }, zones: { hoop: "score" }, board: { n: 10, s: 13 }, callout: [SPOT[0], SPOT[1] - 0.2, "13 / 20"] },
-      { scene: 2, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Points from 10 serves (max 20). Write it down, then swap: the passer serves and the partner passes." },
+      { scene: 2, dur: 1200, hold: 1400, cap: "Serves 6 to 12 run the same way. M took one extra from the seam, so the passers took 3, 5 and 4 serves.",
+        ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: home, zones: { tz: "score" }, board: { n: 12, R: [9, 3], M: [14, 5], L: [10, 4] } },
+      { scene: 2, dur: 1000, hold: 3200, tag: "What do you score?", cap: "Each passer scores out of 4 per serve they took (R 9/12, M 14/20, L 10/16). Write it down, then rotate one spot so everyone passes from the right, middle and left." },
     ],
   };
 })();

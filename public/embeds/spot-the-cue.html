@@ -4,7 +4,8 @@
   Google Sites: Insert > Embed > By URL:
     https://matthewloweng.github.io/smashball-coach/embeds/spot-the-cue.html
   Recommended embed height: 640 px on desktop (phones scroll inside the frame).
-  Frames: Matt Lowe-Ng's own demos only (adult, no players). Cues, phases and BIOMECS tags
+  Frames: Matt Lowe-Ng's own demos (adult, no players), plus one credited Four Athletes model frame
+  (block hitting zone, side view). Cues, phases and BIOMECS tags
   are copied from the task cards (printable PDF v4 and the phase strips). No storage, no tracking.
 -->
 <html lang="en">
@@ -106,7 +107,7 @@ body { padding: 8px; }
   <p class="sc-sub">Read the frame like a coach: pick the cue it shows, then the BIOMECS principle behind it. 6 frames, 2 points each.</p>
   <ol class="sc-prog" id="sc-prog" aria-hidden="true"></ol>
   <div id="sc-main"></div>
-  <p class="sc-foot">Frames: Matt Lowe-Ng's own demos (no players are shown). Cues and BIOMECS tags are the ones on the task cards. BIOMECS: Hopper &amp; Rhoades (2023). Set, tip/roll and dig are left out because their strips use model-video frames, not my own.</p>
+  <p class="sc-foot">Frames: Matt Lowe-Ng's own demos (no players are shown), plus one model frame for the block hitting zone (Four Athletes, YouTube, credited on the frame), because my footage is filmed from behind and can't show the press. Cues and BIOMECS tags are the ones on the task cards. BIOMECS: Hopper &amp; Rhoades (2023). Set, tip/roll and dig are left out because their strips use model-video frames, not my own.</p>
 </div>
 <script>
 (function () {
@@ -127,10 +128,9 @@ body { padding: 8px; }
     c4: { name: "Attack", card: "c4 Attack approach and arm swing" },
     c6: { name: "Block", card: "c6 Block: shuffle footwork" }
   };
-  // id, skill, phase, letter, cue (from the phase strip under this frame), why (from the task card)
+  // id, skill, phase, letter, cue (from the phase strip under this frame), why (from the task card), model credit (if not my own frame)
   var F = [
     ["c1-setup", "c1", "Set-up", "B", "Left foot forward, ball tossed in front of the hitting shoulder, elbow drawn back high.", "A staggered stance gives a long base of support in the direction of the swing."],
-    ["c1-surface", "c1", "Contact surface", "S", "Firm, flat heel of the hand meets the middle of the ball.", "A rigid flat hand gives a stable surface and no spin."],
     ["c1-impact", "c1", "Impact point", "C", "Contact at full reach, in front of the hitting shoulder.", "Legs, hips, trunk, shoulder and arm add their speed in sequence."],
     ["c1-zone", "c1", "Hitting zone", "C", "Short punch: the hand stops and points at the target. No follow-through.", "The wrist is the last link of the chain and decides the spin."],
     ["c1-recovery", "c1", "Recovery", "I", "Weight finishes forward. Next: carry that momentum into the court to base.", "You are already moving forward after contact: use it."],
@@ -138,7 +138,6 @@ body { padding: 8px; }
     ["c2-setup", "c2", "Set-up", "I", "Stopped and still before the ball arrives, ball in front of the midline.", "Stopping removes your own momentum, so only the platform aims the ball."],
     ["c2-surface", "c2", "Contact surface", "S", "Thumbs together, elbows locked, flat platform from wrists to elbows.", "One flat, locked surface gives one rebound angle."],
     ["c2-impact", "c2", "Impact point", "O", "Ball on the forearms above the wrists, out in front of the hips.", "The platform pushes back on the ball. Tilt it so the rebound points at the setter."],
-    ["c2-zone", "c2", "Hitting zone", "M", "Platform angled at the setter, no arm swing. If the ball is off your midline, a small leg lift opens you up to angle it to the setter.", "Giving slows a hard ball; a small leg drive adds momentum only when needed."],
     ["c4-setup", "c4", "Set-up", "M", "Slow-to-fast steps. The last two brake into the plant with both arms back.", "The approach builds momentum; the plant brakes and redirects it into height."],
     ["c4-surface", "c4", "Contact surface", "S", "Firm, open hand wraps over the top of the ball.", "A stable hand passes force cleanly and adds topspin."],
     ["c4-impact", "c4", "Impact point", "B", "Contact at the top of the reach, in front of the hitting shoulder.", "Contact in front lets you hit down and stay balanced behind the swing."],
@@ -147,11 +146,11 @@ body { padding: 8px; }
     ["c6-setup", "c6", "Set-up", "B", "An elbow's length from the net, hands up, feet shoulder-width apart.", "Weight on the balls of the feet keeps you ready to push off either way."],
     ["c6-impact", "c6", "Impact point", "I", "Jump straight up over the take-off spot. No drift into the net.", "No drift, so your momentum doesn't carry you into the net."],
     ["c6-surface", "c6", "Contact surface", "S", "Big, firm hands, fingers spread, thumbs up.", "Firm hands make a stable wall, so the ball rebounds down."],
-    ["c6-zone", "c6", "Hitting zone", "M", "PRESS your hands over the net. Next level: angle the press toward zone 6 (back middle). Never press out toward the sideline, or the hitter tools you.", "Pressing over adds forward momentum and sends the rebound down and in."],
+    ["c6-zone", "c6", "Hitting zone", "M", "PRESS your hands over the net. Next level: angle the press toward zone 6 (back middle). Never press out toward the sideline, or the hitter tools you.", "Pressing over adds forward momentum and sends the rebound down and in.", "Four Athletes"],
     ["c6-recovery", "c6", "Recovery", "O", "Two-foot landing, knees bent. It protects your knees and ankles, so make it the habit.", "Two feet share the landing force and protect knees and ankles."]
-  ].map(function (r) { return { id: r[0], skill: r[1], phase: r[2], letter: r[3], cue: r[4], why: r[5] }; });
+  ].map(function (r) { return { id: r[0], skill: r[1], phase: r[2], letter: r[3], cue: r[4], why: r[5], model: r[6] || "" }; });
   // Frames that look alike in a still photo: never offered as each other's distractor.
-  var LOOKALIKE = [["c2-recovery", "c2-setup"], ["c1-zone", "c1-recovery"], ["c6-impact", "c6-zone"], ["c4-setup", "c4-recovery"]];
+  var LOOKALIKE = [["c2-recovery", "c2-setup"], ["c1-zone", "c1-recovery"], ["c6-impact", "c6-zone"], ["c4-setup", "c4-recovery"], ["c4-surface", "c4-impact"], ["c2-surface", "c2-impact"]];
   function lookalike(a, b) { return LOOKALIKE.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); }); }
 
   var ROUND = 6;
@@ -204,11 +203,11 @@ body { padding: 8px; }
   function figure(f, revealed) {
     var fig = el("figure", "sc-fig");
     var img = el("img"); img.src = "spot-the-cue/" + f.id + ".jpg"; img.width = 380; img.height = 475;
-    img.alt = revealed ? "Matt's " + SKILLS[f.skill].name.toLowerCase() + " demo: " + f.phase.toLowerCase() + " phase."
-                       : "Matt's " + SKILLS[f.skill].name.toLowerCase() + " demo, one phase. Which cue does it show?";
+    var who = f.model ? f.model + " model video (adult), " + SKILLS[f.skill].name.toLowerCase() : "Matt's " + SKILLS[f.skill].name.toLowerCase() + " demo";
+    img.alt = revealed ? who + ": " + f.phase.toLowerCase() + " phase." : who + ", one phase. Which cue does it show?";
     fig.appendChild(img);
     fig.appendChild(el("span", "skill", esc(SKILLS[f.skill].name)));
-    fig.appendChild(el("figcaption", null, "Frame " + (state.i + 1) + " of " + state.frames.length + " · task card " + esc(f.skill)));
+    fig.appendChild(el("figcaption", null, "Frame " + (state.i + 1) + " of " + state.frames.length + " · task card " + esc(f.skill) + (f.model ? " · model frame: " + esc(f.model) + " (YouTube)" : "")));
     return fig;
   }
 
