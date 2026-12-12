@@ -5,6 +5,7 @@ Self-contained pages embedded on https://sites.google.com/view/smashball-to-trip
 https://matthewloweng.github.io/smashball-coach/embeds/<file>.html
 
 - g1, g1b, g2, g3, g3b, g4: animated court diagrams of the games
+- sask: the Sask warm-up (2v2 Monarch rotation) and its block calls (1, 2, 3, 4, open hand)
 - t1-t7: animated task-card drills (example scores, not player data); drills: all seven in one tabbed embed
 - fix-my-game, level-finder: coach tools
 - course-matrix, frameworks: Rationale page graphics
