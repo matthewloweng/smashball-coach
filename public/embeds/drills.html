@@ -493,7 +493,7 @@ window.GAME_T1 = (function () {
         cap2: "Serve 3 lands in court with topspin: 1 + 1 spin bonus.",
         to: [5.6, 6.0], h: 2.0, res: "In court + spin: 2", board: { n: 3, s: 3, spin: 2 } }),
 
-      { scene: 2, dur: 1100, hold: 2400, tag: "What do you score?", cap: "Best score from 5 serves (max 10, plus spin bonus). Two serves left in round 2; the best round counts." },
+      { scene: 2, dur: 1100, hold: 2400, tag: "What do you score?", cap: "Your best round of 5 serves counts: max 15 (10 points, plus up to 5 topspin bonus). Two serves left in round 2." },
     ],
   };
 })();
@@ -520,7 +520,7 @@ window.GAME_T2 = (function () {
     out.push(pass);
     return out;
   }
-  const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4}</span>` : `<span class="bd">${k} &ndash;</span>`;
+  const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4} &middot; avg ${(bd[k][0] / bd[k][1]).toFixed(1)}</span>` : `<span class="bd">${k} &ndash;</span>`;
   return {
     code: "T2",
     name: "Forearm pass (serve receive and free ball)",
@@ -581,7 +581,7 @@ window.GAME_T2 = (function () {
 
       { scene: 2, dur: 1200, hold: 1400, cap: "Serves 6 to 12 run the same way. M took one extra from the seam, so the passers took 3, 5 and 4 serves.",
         ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: home, zones: { tz: "score" }, board: { n: 12, R: [9, 3], M: [14, 5], L: [10, 4] } },
-      { scene: 2, dur: 1000, hold: 3200, tag: "What do you score?", cap: "Each passer scores out of 4 per serve they took (R 9/12, M 14/20, L 10/16). Write it down, then rotate one spot so everyone passes from the right, middle and left." },
+      { scene: 2, dur: 1000, hold: 3200, tag: "What do you score?", cap: "Pass average = points ÷ serves taken (max 4.0): R 9 from 3 serves = 3.0, M 14 from 5 = 2.8, L 10 from 4 = 2.5. Write it down, then rotate one spot so everyone passes from the right, middle and left." },
     ],
   };
 })();
@@ -751,7 +751,7 @@ window.GAME_T4 = (function () {
 
       { scene: 2, dur: 1300, hold: 900, cap: "Attacks 6 to 10: four more land in the back third, one of them in a hoop.",
         ball: { to: toss, h: 1.4, endH: 1.8, kind: "hidden" }, moves: { H: START }, board: { n: 10, bt: 8, s: 14, hot: "Goal reached: 8 of 10" }, callout: [7.5, 6.4, "8 in the back third"] },
-      { scene: 2, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Points from 10 attacks (max 30). Goal: 7 of 10 in the back third. Then swap roles." },
+      { scene: 2, dur: 1000, hold: 2600, tag: "What do you score?", cap: "Score: points from 10 attacks (max 30). Ready to move on: 7 of 10 land in the back third. Then swap roles." },
     ],
   };
 })();
@@ -874,7 +874,7 @@ window.GAME_T4 = (function () {
       jump(1, "M · Momentum", "A shorter, slower arm than a full swing, open hand rolling over the top of the ball...", "BL"),
       { scene: 1, dur: 350, tag: "M · Momentum", cap: "A shorter, slower arm than a full swing, open hand rolling over the top of the ball...",
         ball: { to: [0.45, 1.6], h: 0.1, endH: 2.55, kind: "attackA" }, callout: [2.2, 2.6, "Just over the hands"] },
-      { scene: 1, dur: 1100, hold: 1400, burst: true, tag: "M · Momentum", cap: "...so it stays low over the block and dips into the deep cross corner fast. The defense has less time to read it: 2 points.",
+      { scene: 1, dur: 1100, hold: 1400, burst: true, tag: "M · Momentum", cap: "...so it stays low over the block and dips into the deep cross corner fast. The defence has less time to read it: 2 points.",
         ball: { to: CB, h: 0.5, kind: "attackA" }, zones: { cornerB: "hit" }, board: { L: [4, 2] }, callout: [5.2, 8.6, "Deep cross = 2"] },
 
       // 3. Right side (backset). Shot 1: tip just behind the blocker.
@@ -922,7 +922,7 @@ window.GAME_T4 = (function () {
       jump(5, "M · Momentum", "...now roll just over the block's outside hand, high line to the deep corner behind the defender.", "BL"),
       { scene: 5, dur: 350, tag: "M · Momentum", cap: "...now roll just over the block's outside hand, high line to the deep corner behind the defender.",
         ball: { to: [0.45, 0.55], h: 0.1, endH: 2.55, kind: "attackA" } },
-      { scene: 5, dur: 1050, hold: 1600, burst: true, tag: "M · Momentum", cap: "Any shot into a deep corner, line or cross, is a very good shot. Mix tips and rolls so the defense can't sit on one.",
+      { scene: 5, dur: 1050, hold: 1600, burst: true, tag: "M · Momentum", cap: "Any shot into a deep corner, line or cross, is a very good shot. Mix tips and rolls so the defence can't sit on one.",
         ball: { to: CA, h: 0.45, kind: "attackA" }, moves: { D: [5.8, 2.6] }, delay: { D: 0.3 }, zones: { cornerA: "hit" }, callout: [5.2, 2.6, "Deep line = 2"] },
       back(5, "Swap roles so everyone hits, sets, blocks and defends.", { roles: { BL: "C", BR: "C", D: "W" }, moves: { LH: LWAIT, RH: RWAIT, D: [[9.4, 4.5], DWAIT] }, zones: { cornerA: "scorehot" }, dur: 1200, hold: 600 }),
     ],
@@ -996,7 +996,7 @@ window.GAME_T4 = (function () {
     steps: [
       // 1. Set-up
       { scene: 0, dur: 2200, hold: 900, cap: "Assessment task: a partner tosses 5 balls over the net, then hits 5 standing attacks. The blocker tries to block every ball." },
-      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "The block lands on the partner's side in front of the 3 m line = 1, on the hoop = 2. Goal: touch 7 of 10." },
+      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "The block lands on the partner's side in front of the 3 m line = 1, on the hoop (about 2 m off the net, middle of the court) = 2. Ready to move on: touch 7 of 10." },
       // 2. Tosses. Ball 1: onto the hoop.
       { scene: 1, dur: 1000, hold: 500, tag: "B · Balance", cap: "Ball 1. An elbow's length from the net, hands up at shoulder height, weight on the balls of the feet.",
         moves: { BL: NET }, board: { n: 1 } },
@@ -1031,7 +1031,7 @@ window.GAME_T4 = (function () {
       { scene: 2, dur: 600, hold: 1400, burst: true, tag: "M · Momentum", cap: "Press the hands over the net and angle them toward the middle: the rebound goes down and in. Hoop: 2 points.",
         ball: { to: [-1.7, 3.2], h: 0.3, kind: "attackA" }, moves: { BL: [0.4, 0.85] }, zones: { hoop: "hit" }, board: { t: 6, sc: 8 }, callout: [-4.3, 3.0, "Hoop = 2"] },
       // 4. What do you score?
-      { scene: 3, dur: 1200, hold: 2700, tag: "What do you score?", cap: "After all 10 balls: 13 / 20, and 8 of 10 touched, so the goal of 7 is met. Write down the points from 10 attacks (max 20).",
+      { scene: 3, dur: 1200, hold: 2700, tag: "What do you score?", cap: "After all 10 balls: 13 / 20. Score: write down the points from 10 attacks (max 20). Ready to move on: 8 of 10 touched, so the 7-touch benchmark is met.",
         roles: { BL: "A" }, moves: { BL: OFF }, zones: { hoop: "scorehot" }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" },
         board: { n: 10, t: 8, sc: 13 }, callout: [-4.6, 3.0, "Score 13 / 20"] },
     ],
@@ -1135,7 +1135,7 @@ window.GAME_T4 = (function () {
       { scene: 2, dur: 1000, hold: 1300, burst: true, cap: "The digger is late and the ball hits the floor: 0 points.",
         ball: { to: [1.4, 1.3], h: 0.6, kind: "attackC" }, moves: { D: [2.6, 1.9] }, delay: { D: 0.15 }, callout: [1.6, 3.75, "Floor = 0"] },
       // 4. What do you score?
-      { scene: 3, dur: 1200, hold: 2400, tag: "What do you score?", cap: "After all 10 attacks: 25 / 40. Write down the total from 10 attacks (max 40).",
+      { scene: 3, dur: 1200, hold: 2400, tag: "What do you score?", cap: "After all 10 attacks: 25 / 40, a dig average of 2.5 out of 4. Write down the total from 10 attacks (max 40).",
         moves: { D: BASE, P: SWING }, ball: { to: SWING, h: 2.4, endH: 1.2, kind: "hidden" }, board: { n: 10, sc: 25, type: "" }, callout: [-1.9, 3.95, "Score 25 / 40"] },
     ],
   };

@@ -459,7 +459,7 @@
     steps: [
       // 1. Set-up
       { scene: 0, dur: 2200, hold: 900, cap: "Assessment task: a partner tosses 5 balls over the net, then hits 5 standing attacks. The blocker tries to block every ball." },
-      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "The block lands on the partner's side in front of the 3 m line = 1, on the hoop = 2. Goal: touch 7 of 10." },
+      { scene: 0, dur: 900, hold: 2300, tag: "What do you score?", cap: "The block lands on the partner's side in front of the 3 m line = 1, on the hoop (about 2 m off the net, middle of the court) = 2. Ready to move on: touch 7 of 10." },
       // 2. Tosses. Ball 1: onto the hoop.
       { scene: 1, dur: 1000, hold: 500, tag: "B · Balance", cap: "Ball 1. An elbow's length from the net, hands up at shoulder height, weight on the balls of the feet.",
         moves: { BL: NET }, board: { n: 1 } },
@@ -494,7 +494,7 @@
       { scene: 2, dur: 600, hold: 1400, burst: true, tag: "M · Momentum", cap: "Press the hands over the net and angle them toward the middle: the rebound goes down and in. Hoop: 2 points.",
         ball: { to: [-1.7, 3.2], h: 0.3, kind: "attackA" }, moves: { BL: [0.4, 0.85] }, zones: { hoop: "hit" }, board: { t: 6, sc: 8 }, callout: [-4.3, 3.0, "Hoop = 2"] },
       // 4. What do you score?
-      { scene: 3, dur: 1200, hold: 2700, tag: "What do you score?", cap: "After all 10 balls: 13 / 20, and 8 of 10 touched, so the goal of 7 is met. Write down the points from 10 attacks (max 20).",
+      { scene: 3, dur: 1200, hold: 2700, tag: "What do you score?", cap: "After all 10 balls: 13 / 20. Score: write down the points from 10 attacks (max 20). Ready to move on: 8 of 10 touched, so the 7-touch benchmark is met.",
         roles: { BL: "A" }, moves: { BL: OFF }, zones: { hoop: "scorehot" }, ball: { to: P, h: 1.6, endH: 1.2, kind: "hidden" },
         board: { n: 10, t: 8, sc: 13 }, callout: [-4.6, 3.0, "Score 13 / 20"] },
     ],

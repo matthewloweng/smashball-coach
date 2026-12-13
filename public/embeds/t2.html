@@ -414,7 +414,7 @@ window.GAME_T2 = (function () {
     out.push(pass);
     return out;
   }
-  const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4}</span>` : `<span class="bd">${k} &ndash;</span>`;
+  const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4} &middot; avg ${(bd[k][0] / bd[k][1]).toFixed(1)}</span>` : `<span class="bd">${k} &ndash;</span>`;
   return {
     code: "T2",
     name: "Forearm pass (serve receive and free ball)",
@@ -475,7 +475,7 @@ window.GAME_T2 = (function () {
 
       { scene: 2, dur: 1200, hold: 1400, cap: "Serves 6 to 12 run the same way. M took one extra from the seam, so the passers took 3, 5 and 4 serves.",
         ball: { to: hand, h: 1.6, endH: 1, kind: "hidden" }, moves: home, zones: { tz: "score" }, board: { n: 12, R: [9, 3], M: [14, 5], L: [10, 4] } },
-      { scene: 2, dur: 1000, hold: 3200, tag: "What do you score?", cap: "Each passer scores out of 4 per serve they took (R 9/12, M 14/20, L 10/16). Write it down, then rotate one spot so everyone passes from the right, middle and left." },
+      { scene: 2, dur: 1000, hold: 3200, tag: "What do you score?", cap: "Pass average = points ÷ serves taken (max 4.0): R 9 from 3 serves = 3.0, M 14 from 5 = 2.8, L 10 from 4 = 2.5. Write it down, then rotate one spot so everyone passes from the right, middle and left." },
     ],
   };
 })();
