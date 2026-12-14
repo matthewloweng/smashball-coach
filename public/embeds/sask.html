@@ -15,7 +15,8 @@
 .ca-title { display: flex; align-items: baseline; gap: 10px; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 1.55rem; line-height: 1.1; }
 .ca-code { background: var(--court); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 1.1rem; }
 .ca-board { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); }
-.ca-board .bd { display: flex; align-items: center; gap: 6px; }
+.ca-board { max-width: 100%; min-width: 0; }
+.ca-board .bd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
 .ca-board b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .ca-pips { display: inline-flex; gap: 4px; }
 .ca-pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--teamB); display: block; }
