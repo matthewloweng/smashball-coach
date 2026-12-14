@@ -464,7 +464,7 @@ window.GAME_T2B = (function () {
       cap: "Three passers in lanes about 6 m off the net; everyone else lines up behind the end line. One server, and a setter at the setter spot who judges every pass.",
       callout: [SPOT[0], SPOT[1] - 0.6, "Setter spot"] },
     { scene: 0, dur: 900, hold: 4600, tag: "What do you score?",
-      cap: "The setter calls 0 to 4. 4: higher than the antenna, in the target zone, middle open. 3: higher than the antenna, in front of the 3 m line but outside the zone. 2: high, behind the 3 m line. 1: kept up but low. 0: error, overpass, or a catch or throw." },
+      cap: "The setter calls 0 to 4. 4: higher than the antenna, in the target zone, middle open. 3: higher than the antenna, in front of the 3 m line but outside the zone. 2: high, behind the 3 m line. 1: kept up but low. 0: ace, shank, floor, over the net, or a catch or throw." },
     { scene: 0, dur: 900, hold: 3000, tag: "The line",
       cap: "Whoever passes walks to the back of the line, and the next player walks in to that spot. Each player passes 6 per round and keeps a running total.",
       callout: [Q[1][0], Q[1][1] - 0.4, "Line"] },
@@ -507,7 +507,7 @@ window.GAME_T2B = (function () {
   return {
     code: "T2b",
     name: "Hand pass (serve receive and free ball)",
-    alt: "Animated top-down diagram of the hand pass task card. One server serves from the far end line to three passers standing in lanes about 6 m off the net; the rest of the group waits in a line behind the passers' end line. Whoever passes walks to the back of the line and the next player walks in to that lane. A setter at the setter spot calls a 0 to 4 rating for each pass: 4 = higher than the antenna and in the target zone, 3 = higher than the antenna and in front of the 3 m line, 2 = high but behind the 3 m line, 1 = kept up but low, 0 = error, overpass, catch or throw. Round 1 is hands only on high, deep floaters; round 2 mixes in shorter, lower serves and passers choose hands or forearms. Each player passes 6 per round; 15 or more points (a 2.5 average) in round 1 moves them on.",
+    alt: "Animated top-down diagram of the hand pass task card. One server serves from the far end line to three passers standing in lanes about 6 m off the net; the rest of the group waits in a line behind the passers' end line. Whoever passes walks to the back of the line and the next player walks in to that lane. A setter at the setter spot calls a 0 to 4 rating for each pass: 4 = higher than the antenna and in the target zone, 3 = higher than the antenna and in front of the 3 m line, 2 = high but behind the 3 m line, 1 = kept up but low, 0 = ace, shank, floor, over the net, or a catch or throw. Round 1 is hands only on high, deep floaters; round 2 mixes in shorter, lower serves and passers choose hands or forearms. Each player passes 6 per round; 15 or more points (a 2.5 average) in round 1 moves them on.",
     bounds: { u0: -11.0, u1: 12.8, v0: -1.4, v1: 9.8 },
     courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
     net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
