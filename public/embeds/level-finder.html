@@ -129,7 +129,7 @@ body { height: 100%; overflow-y: auto; box-sizing: border-box; -webkit-overflow-
 <script>
 (function () {
   "use strict";
-  var HOME = "https://sites.google.com/view/smashball-to-tripleball/home";
+  var SITE = "https://sites.google.com/view/smashball-to-tripleball/";
   // Level table and game set-ups copied from the site (LEVELS, GAMES[].players).
   var LV = [
     { k: "A", label: "1v1", dots: 1, name: "1v1 \"Stop!!\"", main: "a" },
@@ -140,21 +140,21 @@ body { height: 100%; overflow-y: auto; box-sizing: border-box; -webkit-overflow-
     { k: "6v6", label: "6v6", dots: 6, name: "6v6, the full game", main: "6v6" }
   ];
   var G = {
-    a: { lvl: 0, code: "A", name: "1v1 \"Stop!!\"", sub: "Level A warm-up", page: "Games (level table, Level A)",
+    a: { url: "levels-and-games#h.5chgwlb7wk1b", lvl: 0, code: "A", name: "1v1 \"Stop!!\"", sub: "Level A warm-up", page: "Games (level table, Level A)",
       setup: "1v1, 4.5 m × 4.5 m per side. Pass to self, set to self, attack. Warm-up only for this team (5 min). Win twice: court extends to 6 m deep. Win again: must jump-attack." },
-    g1: { lvl: 1, code: "G1", name: "Monarch 2v2: Going for 3", sub: "Level B", page: "Games > G1 Monarch 2v2",
+    g1: { url: "levels-and-games/g1-monarch-2v2", lvl: 1, code: "G1", name: "Monarch 2v2: Going for 3", sub: "Level B", page: "Games > G1 Monarch 2v2",
       setup: "2v2 on half-width courts (4.5 m wide × 9 m deep per side). 2–3 pairs per mini court. Split one full court lengthwise to run two games (8–12 players). An odd player joins a pair as a sub. The waiting pair serves to targets on court 2 until it is their turn." },
-    g1b: { lvl: 1, code: "G1b", name: "Monarch court: Deep and Short", sub: "Level B", page: "Games > G1 Monarch 2v2 (G1b scoring)",
+    g1b: { url: "levels-and-games/g1-monarch-2v2#h.421h2dm8yn7t", lvl: 1, code: "G1b", name: "Monarch court: Deep and Short", sub: "Level B", page: "Games > G1 Monarch 2v2 (G1b scoring)",
       setup: "Same half-width courts as G1. 4 players per mini court, up to four mini courts across both full courts. With 10–12 players, run three mini courts and swap extra players in each game. Mark the deep zone with one cone on each sideline, 3 m in from the end line." },
-    g2: { lvl: 2, code: "G2", name: "Tag Team 2(1) v 2(1)", sub: "Level C", page: "Games > G2 Tag Team",
+    g2: { url: "levels-and-games/g2-tag-team", lvl: 2, code: "G2", name: "Tag Team 2(1) v 2(1)", sub: "Level C", page: "Games > G2 Tag Team",
       setup: "Teams of 3 playing 2v2 on a half-width court, one player waiting off court. 6 players per mini court (two teams of 3). Run two mini courts per full court." },
-    g3: { lvl: 3, code: "G3", name: "3v3 Triples", sub: "Level D", page: "Games > G3 3v3 Triples",
+    g3: { url: "levels-and-games/g3-3v3-triples", lvl: 3, code: "G3", name: "3v3 Triples", sub: "Level D", page: "Games > G3 3v3 Triples",
       setup: "3v3 on a full court, back-row attacks only. Teams of 3 across two courts (10–14 players). The waiting team feeds the free balls with a two-handed toss from the net post. Winners move up a court, losers move down." },
-    g3b: { lvl: 3, code: "G3b", name: "Triples court: Line or Angle", sub: "Level D", page: "Games > G3 3v3 Triples (G3b scoring)",
+    g3b: { url: "levels-and-games/g3-3v3-triples#h.w7dxhomn3xfe", lvl: 3, code: "G3b", name: "Triples court: Line or Angle", sub: "Level D", page: "Games > G3 3v3 Triples (G3b scoring)",
       setup: "G3 set-up. Teams of 3 across two courts (10–14 players). The waiting team feeds free balls and keeps score. Mark each sideline channel with a cone at the net and at the end line, 1.5 m in from the sideline." },
-    g4: { lvl: 4, code: "G4", name: "Wash 4v4: Bridge to 6v6", sub: "Level E", page: "Games > G4 Wash 4v4",
+    g4: { url: "levels-and-games/g4-wash-4v4", lvl: 4, code: "G4", name: "Wash 4v4: Bridge to 6v6", sub: "Level E", page: "Games > G4 Wash 4v4",
       setup: "4v4 on a full court. Three teams of 3–4 on court 1 (10–14 players): two play, one waits. On each wash, two waiting players fill in the GPAI form on one player and the others serve to targets on court 2. Court 2 hosts the 6v6 at the end." },
-    "6v6": { lvl: 5, code: "6v6", name: "6v6, the full game", sub: "The goal", page: "Practice Plans > Practice 6, and Games",
+    "6v6": { url: "practice-plans#h.yzhkl125h6y", lvl: 5, code: "6v6", name: "6v6, the full game", sub: "The goal", page: "Practice Plans > Practice 6, and Games",
       setup: "6v6 on one court. Run two 3-minute contact counts, one on each side, as in practices 1 and 6, to see what transferred." }
   };
   var FORMAT_ORDER = ["a", "g1", "g1b", "g2", "g3", "g3b", "g4", "6v6"];
@@ -308,7 +308,7 @@ body { height: 100%; overflow-y: auto; box-sizing: border-box; -webkit-overflow-
       (d.move === "aid" ? '<p><button type="button" class="lf-btn" data-repeat="1">Still 0 of 3 with the aid on</button></p>' : "") +
       (d.alt ? '<p class="lf-alt">' + d.alt + "</p>" : "") +
       '<p class="lf-tip">' + tip + "</p>" +
-      '<p class="lf-site"><span class="lf-label">On the site</span><br><a href="' + HOME + '" target="_blank" rel="noopener">' + esc(g.page) + "</a></p></div>";
+      '<p class="lf-site"><span class="lf-label">On the site</span><br><a href="' + SITE + g.url + '" target="_blank" rel="noopener">' + esc(g.page) + "</a></p></div>";
     var right = '<div class="lf-card soft">' + ladder +
       '<p class="lf-small"><span class="lf-label">' + lvlName + " set-up</span><br>" + esc(g.setup) + "</p>" +
       (fit.length ? '<p class="lf-small"><span class="lf-label">Your numbers</span><br>' + esc(fit.join(" ")) + "</p>" : "") +
