@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T1 animated court diagram</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<title>T1b standing float serve animated court diagram</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>body{margin:0;padding:8px;background:#fff}.ca+.ca{margin-top:24px}
 .ca {
   --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
@@ -417,9 +417,9 @@ window.GAME_T1 = (function () {
   }
 
   return {
-    code: "T1",
-    name: "Overhand serve (float and topspin)",
-    alt: "Animated top-down diagram of the overhand serve task card: a server serves 5 balls from behind the end line at hoops in receive zones 1, 6 and 5. A hoop scores 2 and any other ball in court scores 1. After scoring 8 of 10 the server moves back 1 m and adds topspin for a bonus point per ball.",
+    code: "T1b",
+    name: "Standing float serve",
+    alt: "Animated top-down diagram of the standing float serve task card: a server serves 5 balls from behind the end line at hoops in receive zones 1, 6 and 5. A hoop scores 2, any other ball in court scores 1, and a ball in the net or out scores 0. After scoring 8 or more the server moves back 1 m for round 2. The best round of 5 counts, out of 10.",
     bounds: { u0: -12.0, u1: 10.6, v0: -1.4, v1: 9.8 },
     courts: [{ u0: -9, u1: 9, v0: 0, v1: 9 }],
     net: { v0: -0.9, v1: 9.9, posts: [-0.9, 9.9], antennas: [0, 9] },
@@ -443,11 +443,10 @@ window.GAME_T1 = (function () {
     ],
     roleLabel: { A: "S", C: "P" },
     ballAt: hand(S0),
-    board0: { round: 1, n: 0, s: 0, spin: 0, best: 0, hot: "" },
+    board0: { round: 1, n: 0, s: 0, best: 0, hot: "" },
     renderBoard: (bd) =>
       `<span class="bd">Serves ${pips(bd.n)}</span>` +
       `<span class="bd">Score <b>${bd.s}</b> / 10</span>` +
-      (bd.round > 1 ? `<span class="bd">Spin <b>+${bd.spin}</b></span>` : "") +
       (bd.best ? `<span class="bd">Best <b>${bd.best}</b> / 10</span>` : "") +
       (bd.hot ? `<span class="ca-hot">${bd.hot}</span>` : ""),
     scenes: ["1. Set-up", "2. Five serves", "3. Move back 1 m"],
@@ -456,7 +455,7 @@ window.GAME_T1 = (function () {
       ["kPass", "Serve"], ["kScore", "Hoop = 2 (any other ball in court = 1)"],
     ],
     steps: [
-      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "Serve 5 balls at the hoops in receive zones 1, 6 and 5. Hoop = 2, in court = 1. A partner watches one cue from the card." },
+      { scene: 0, dur: 2400, hold: 900, tag: "Assessment task", cap: "Serve 5 balls at the hoops in receive zones 1, 6 and 5. Hoop = 2, in court = 1, net or out = 0. A partner watches one cue from the card." },
 
       ...rep({ scene: 1, first: true, tag: "B · Balance", cap: "Set-up: non-hitting foot forward, hips and shoulders turned. Toss in front of the hitting shoulder.",
         cap2: "Set-up: non-hitting foot forward, hips and shoulders turned. Serve 1 drops in the zone 6 hoop: 2.",
@@ -464,7 +463,7 @@ window.GAME_T1 = (function () {
       ...rep({ scene: 1, reset: "h6", tag: "C · Coordination chain", cap: "Impact point: contact in front of the hitting shoulder at full reach, so legs, hips, trunk and arm add speed in order.",
         cap2: "Impact point: contact at full reach, in front of the hitting shoulder. Serve 2 lands in court: 1.",
         to: [4.4, 7.1], res: "In court: 1", board: { n: 2, s: 3 } }),
-      ...rep({ scene: 1, tag: "S · Stability", cap: "Contact surface for the float: firm, flat heel of the hand. A stable surface sends the ball with no spin.",
+      ...rep({ scene: 1, tag: "S · Stability", cap: "Contact surface: firm, flat heel of the hand. A stable surface sends the ball with almost no spin.",
         cap2: "Float: firm, flat heel of the hand, no spin. Serve 3 hits the zone 1 hoop: 2.",
         to: H.h1, hit: "h1", res: "Hoop: 2", board: { n: 3, s: 5 } }),
       ...rep({ scene: 1, reset: "h1", tag: "I · Inertia", cap: "Recovery: your body keeps moving forward after contact. Use it to step into the court to your base.",
@@ -474,20 +473,20 @@ window.GAME_T1 = (function () {
         cap2: "Serve 5 lands in court: 1. The server scores 8 out of a possible 10.",
         to: [3.8, 2.5], res: "In court: 1", board: { n: 5, s: 8 } }),
 
-      { scene: 2, dur: 1600, hold: 1000, tag: "Progression", cap: "Score 8 or more: move back 1 m. Now add topspin for a bonus point on each ball.",
+      { scene: 2, dur: 1600, hold: 1000, tag: "Progression", cap: "Score 8 or more: move back 1 m for round 2. Same scoring.",
         moves: { S: S1 }, ball: { to: hand(S1), h: 1.2, endH: 1, kind: "hidden" },
-        board: { round: 2, n: 0, s: 0, spin: 0, best: 8, hot: "Round 2: 1 m back" }, callout: [S1[0] + 0.7, S1[1] - 0.6, "1 m back"] },
-      ...rep({ scene: 2, from: S1, tag: "C · Coordination chain", cap: "Hitting zone for topspin: open hand wraps over the ball and the wrist snaps over the top.",
-        cap2: "Topspin: the wrist snap is the last link of the chain. The ball dips into the zone 1 hoop: 2 + 1 spin bonus.",
-        to: H.h1, h: 2.1, hit: "h1", res: "Hoop + spin: 3", board: { n: 1, s: 2, spin: 1 } }),
+        board: { round: 2, n: 0, s: 0, best: 8, hot: "Round 2: 1 m back" }, callout: [S1[0] + 0.7, S1[1] - 0.6, "1 m back"] },
+      ...rep({ scene: 2, from: S1, tag: "C · Coordination chain", cap: "Hitting zone: a short punch. The hand stops at the target, with no wrist snap.",
+        cap2: "No wrist snap means almost no spin, so the ball moves late in the air and drops into the zone 1 hoop: 2.",
+        to: H.h1, h: 1.8, hit: "h1", res: "Hoop: 2", board: { n: 1, s: 2 } }),
       ...rep({ scene: 2, from: S1, reset: "h1", tag: "B · Balance", cap: "From further back, keep the staggered stance and the toss in front of the hitting shoulder.",
         cap2: "The toss drifts behind the head, balance goes, and the serve hits the net: 0.",
         to: [-0.35, 4.6], h: 1.0, res: "Net: 0", board: { n: 2 } }),
-      ...rep({ scene: 2, from: S1, tag: "", cap: "Serve 3, topspin again.",
-        cap2: "Serve 3 lands in court with topspin: 1 + 1 spin bonus.",
-        to: [5.6, 6.0], h: 2.0, res: "In court + spin: 2", board: { n: 3, s: 3, spin: 2 } }),
+      ...rep({ scene: 2, from: S1, tag: "", cap: "Serve 3.",
+        cap2: "Serve 3 lands in court: 1.",
+        to: [5.6, 6.0], h: 1.8, res: "In court: 1", board: { n: 3, s: 3 } }),
 
-      { scene: 2, dur: 1100, hold: 2400, tag: "What do you score?", cap: "Your best round of 5 serves counts: max 15 (10 points, plus up to 5 topspin bonus). Two serves left in round 2." },
+      { scene: 2, dur: 1100, hold: 2400, tag: "What do you score?", cap: "Your best round of 5 serves counts (max 10). Ready to move on: 8 or more from 1 m back, then go to T1c, the jump float serve." },
     ],
   };
 })();
