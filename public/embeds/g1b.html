@@ -469,7 +469,7 @@ window.GAME_G1B = {
     { scene: 2, dur: 950, hold: 1600, burst: true, tag: "E · Exaggeration", cap: "Here the back defender is too close to the net. A roll shot over the top lands deep: 2 points.",
       ball: { to: [-7.8, 3.9], h: 1.3, kind: "attackA" }, board: { b: 2 }, zones: { deepL: "scorehot" }, callout: [-7.8, 3.9, "+2 deep"] },
     // 4. Adaptation
-    { scene: 3, dur: 1400, hold: 2600, tag: "A · Adaptation", cap: "A few rallies later, orange leads 5-2. A pair that leads by 3 loses the 2-point short zone: a short kill now scores only 1 for orange.",
+    { scene: 3, dur: 1400, hold: 2600, tag: "A · Adaptation", cap: "A few rallies later, orange leads 5–2. A pair that leads by 3 loses the 2-point short zone: a short kill now scores only 1 for orange.",
       zones: { deepL: "score", shortR: "off" }, board: { o: 5, b: 2, hot: "Orange +3" },
       ball: { to: [9.8, 2.2], h: 0.8, endH: 1, kind: "hidden" },
       moves: { O1: [-4.9, 1.3], O2: [-4.4, 3.4], B1: [9.8, 2.2], B2: [4.4, 1.2] } },
@@ -478,17 +478,17 @@ window.GAME_G1B = {
     { scene: 3, dur: 1300, hold: 700, cap: "The shorter serve is easier to land, which helps the trailing pair close the gap.",
       ball: { to: [-5.2, 1.5], h: 3.0, endH: 0.7, kind: "serve" }, moves: { O1: [-5.2, 1.5], B1: [5.3, 3.3] }, delay: { B1: 0.35 } },
     // 5. Up and down
-    { scene: 4, dur: 900, hold: 1300, cap: "Play to 7. Orange wins this game 7-4.", zones: { shortR: "score" },
+    { scene: 4, dur: 900, hold: 1300, cap: "Play to 7. Orange wins this game 7–4.", zones: { shortR: "score" },
       board: { o: 7, b: 4, hot: "", hot2: "" }, ball: { to: [-13.5, 1.5], h: 0.5, endH: 1, kind: "hidden" } },
     { scene: 4, dur: 1700, hold: 500, tag: "R · Rotation", cap: "Winners move up one court...",
       moves: { O1: [-4.6, -3.0], O2: [[-3.6, 1.6], [-3.6, -3.0]] }, delay: { O2: 0.1 }, callout: [-8.6, 1.3, "Winners up a court"] },
     { scene: 4, dur: 1700, hold: 500, tag: "R · Rotation", cap: "...losers move down one court and play a new pair.",
       moves: { B1: [5.2, 7.2], B2: [[3.7, 3.0], [3.9, 7.2]] }, delay: { B1: 0.1 }, callout: [8.6, 1.3, "Losers down a court"] },
-    { scene: 4, dur: 2000, hold: 200, tag: "A · Adaptation", cap: "A new pair arrives on each side. The blue pair just won on the court below, so it starts this game 0-2 down.",
-      board: { o: 2, b: 0, hot: "Winners start 0-2 down" },
+    { scene: 4, dur: 2000, hold: 200, tag: "A · Adaptation", cap: "A new pair arrives on each side. The blue pair just won on the court below, so it starts this game 0–2 down.",
+      board: { o: 2, b: 0, hot: "Winners start 0–2 down" },
       moves: { N1: [-4.9, 1.3], N2: [-4.4, 3.4], N3: [4.4, 1.2], N4: [5.3, 3.3] }, delay: { N2: 0.1, N4: 0.1 } },
     // Short closing step so the last board update shows (the engine applies a step's board from the next step's snapshot).
-    { scene: 4, dur: 200, hold: 3000, tag: "A · Adaptation", cap: "A new pair arrives on each side. The blue pair just won on the court below, so it starts this game 0-2 down." },
+    { scene: 4, dur: 200, hold: 3000, tag: "A · Adaptation", cap: "A new pair arrives on each side. The blue pair just won on the court below, so it starts this game 0–2 down." },
   ],
 };
 

@@ -212,7 +212,7 @@ h2 small { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; lette
       <div class="phases"><span>Recovery</span><span>Set-up</span><span>Contact surface</span><span>Impact point</span><span>Hitting zone</span></div>
       <div class="bm" aria-label="BIOMECS"><span title="Balance">B</span><span title="Inertia">I</span><span title="Opposite force">O</span><span title="Momentum">M</span><span title="Elastic energy">E</span><span title="Coordination chain">C</span><span title="Stability">S</span></div>
       <p class="bm-key">Balance, Inertia, Opposite force, Momentum, Elastic energy, Coordination chain, Stability. Each cue is tagged with the principle that explains it.</p>
-      <p class="cite">Hopper, n.d.; Hopper &amp; Rhoades, 2023</p>
+      <p class="cite">Hopper, n.d.-b; Hopper &amp; Rhoades, 2023</p>
     </div>
 
     <div class="node under adp" data-id="adp" tabindex="0">
@@ -250,7 +250,7 @@ h2 small { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; lette
         <div class="rung"><b>A</b><span>1v1 "Stop!!"</span></div>
       </div>
       <p class="two">Two rules, two jobs: adaptation levels the score inside a game; the two-out-of-three guideline decides when a court is ready for the next game.</p>
-      <p class="cite">Volleyball Canada, 2021; Volleyball Canada, n.d.-a; Hopper, Knappett &amp; Chapman, n.d.</p>
+      <p class="cite">Hopper et al., n.d.; Volleyball Canada, n.d., <a href="https://volleyball.ca/uploads/About/LTAD/LTD3.0_240111.pdf" target="_blank" rel="noopener">2021</a></p>
     </div>
   </div>
 </div>
@@ -260,16 +260,16 @@ const CITES = [
   ["Hopper & Gopalan Srinivasa, in press", "https://drive.google.com/file/d/1qQrkmQki-AasiPCqk2YFGwwl2bkzvH59/view"],
   ["Hopper & Rhoades, 2023", "https://doi.org/10.52383/itfcoaching.v32i91.405"],
   ["Hopper & Rhoades, 2022b", "https://doi.org/10.1080/08924562.2022.2120748"],
-  ["Hopper, Knappett & Chapman, n.d.", "https://docs.google.com/presentation/d/18bxLPf-wKfjaAubIYrtYYZqq0K266_jP6oUkl0zmZb0/edit"],
-  ["Hopper, n.d.", "https://sites.google.com/view/ephe-437-net-games/fundamentals"],
+  ["Hopper et al., n.d.", "https://docs.google.com/presentation/d/18bxLPf-wKfjaAubIYrtYYZqq0K266_jP6oUkl0zmZb0/edit"],
+  ["Hopper, n.d.-b", "https://sites.google.com/view/ephe-437-net-games/fundamentals"],
   ["Hopper, 2011", "https://doi.org/10.1080/18377122.2011.9730348"],
   ["Hopper, 2003", "https://web.uvic.ca/~thopper/WEB/articles/TeachElemPE/Four%20Rs4%20online.pdf"],
   ["Koekoek et al., 2022", "https://doi.org/10.4324/9781003155782"],
   ["Mitchell et al., 2020", ""],
   ["Volleyball Canada, 2021", "https://volleyball.ca/uploads/About/LTAD/LTD3.0_240111.pdf"],
-  ["Volleyball Canada, n.d.-a", "https://volleyball.ca/uploads/About/LTAD/How_it_works_Stage_Appropriate_Volleyball_June_21_EN.pdf"]
+  ["Volleyball Canada, n.d.", "https://volleyball.ca/uploads/About/LTAD/How_it_works_Stage_Appropriate_Volleyball_June_21_EN.pdf"]
 ];
-// Link citations inside .cite and .sp text, longest keys first so "Hopper, n.d." does not catch the longer ones.
+// Link citations inside .cite and .sp text, longest keys first so "Hopper, n.d.-b" does not catch the longer ones.
 document.querySelectorAll(".cite, .sp .c").forEach(el => {
   let html = el.innerHTML;
   const marks = [];

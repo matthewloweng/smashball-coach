@@ -593,7 +593,7 @@ export const VOLLEYBALL_PACK: TemplatePack = {
         'Teams of 3 across two courts (10-14 players). The waiting team feeds the free balls with a two-handed toss from the net post, so the coaches are free to count and coach. Winners move up a court, losers move down.',
       rear: {
         representation:
-          'Serve, pass to the net, set along the net, attack over the net. Two free balls follow each serve rally so every "triple" has full three-contact play. Volleyball Canada\'s Tripleball is 4v4 then 6v6; this 3v3 step comes from the UVic level chart (Hopper, Knappett & Chapman, n.d.).',
+          'Serve, pass to the net, set along the net, attack over the net. Two free balls follow each serve rally so every "triple" has full three-contact play. Volleyball Canada\'s Tripleball is 4v4 then 6v6; this 3v3 step comes from the UVic level chart (Hopper et al., n.d.).',
         exaggeration:
           'Each serve rally is followed by a free ball to the team that lost it, then a free ball to the other team. Every ball is worth 1 point, so transition attacking is exaggerated. Back-row attacks only on a full court means three players must defend all 9 m, and every attack needs a high set off the net.',
         adaptation:

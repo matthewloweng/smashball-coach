@@ -138,19 +138,19 @@ body { padding: 8px; }
   ];
   var G = {
     a: { lvl: 0, code: "A", name: "1v1 \"Stop!!\"", sub: "Level A warm-up", page: "Levels and Games (level table, Level A)",
-      setup: "1v1, 4.5 m x 4.5 m per side. Pass to self, set to self, attack. Warm-up only for this team (5 min). Win twice: court extends to 6 m deep. Win again: must jump-attack." },
+      setup: "1v1, 4.5 m × 4.5 m per side. Pass to self, set to self, attack. Warm-up only for this team (5 min). Win twice: court extends to 6 m deep. Win again: must jump-attack." },
     g1: { lvl: 1, code: "G1", name: "Monarch 2v2: Going for 3", sub: "Level B", page: "Levels and Games > G1 Monarch 2v2",
-      setup: "2v2 on half-width courts (4.5 m wide x 9 m deep per side). 2-3 pairs per mini court. Split one full court lengthwise to run two games (8-12 players). An odd player joins a pair as a sub. The waiting pair serves to targets on court 2 until it is their turn." },
+      setup: "2v2 on half-width courts (4.5 m wide × 9 m deep per side). 2–3 pairs per mini court. Split one full court lengthwise to run two games (8–12 players). An odd player joins a pair as a sub. The waiting pair serves to targets on court 2 until it is their turn." },
     g1b: { lvl: 1, code: "G1b", name: "Monarch court: Deep and Short", sub: "Level B", page: "Levels and Games > G1 Monarch 2v2 (G1b scoring)",
-      setup: "Same half-width courts as G1. 4 players per mini court, up to four mini courts across both full courts. With 10-12 players, run three mini courts and swap extra players in each game. Mark the deep zone with one cone on each sideline, 3 m in from the end line." },
+      setup: "Same half-width courts as G1. 4 players per mini court, up to four mini courts across both full courts. With 10–12 players, run three mini courts and swap extra players in each game. Mark the deep zone with one cone on each sideline, 3 m in from the end line." },
     g2: { lvl: 2, code: "G2", name: "Tag Team 2(1) v 2(1)", sub: "Level C", page: "Levels and Games > G2 Tag Team",
       setup: "Teams of 3 playing 2v2 on a half-width court, one player waiting off court. 6 players per mini court (two teams of 3). Run two mini courts per full court." },
     g3: { lvl: 3, code: "G3", name: "3v3 Triples", sub: "Level D", page: "Levels and Games > G3 3v3 Triples",
-      setup: "3v3 on a full court, back-row attacks only. Teams of 3 across two courts (10-14 players). The waiting team feeds the free balls with a two-handed toss from the net post. Winners move up a court, losers move down." },
+      setup: "3v3 on a full court, back-row attacks only. Teams of 3 across two courts (10–14 players). The waiting team feeds the free balls with a two-handed toss from the net post. Winners move up a court, losers move down." },
     g3b: { lvl: 3, code: "G3b", name: "Triples court: Line or Angle", sub: "Level D", page: "Levels and Games > G3 3v3 Triples (G3b scoring)",
-      setup: "G3 set-up. Teams of 3 across two courts (10-14 players). The waiting team feeds free balls and keeps score. Mark each sideline channel with a cone at the net and at the end line, 1.5 m in from the sideline." },
+      setup: "G3 set-up. Teams of 3 across two courts (10–14 players). The waiting team feeds free balls and keeps score. Mark each sideline channel with a cone at the net and at the end line, 1.5 m in from the sideline." },
     g4: { lvl: 4, code: "G4", name: "Wash 4v4: Bridge to 6v6", sub: "Level E", page: "Levels and Games > G4 Wash 4v4",
-      setup: "4v4 on a full court. Three teams of 3-4 on court 1 (10-14 players): two play, one waits. On each wash, two waiting players fill in the GPAI form on one player and the others serve to targets on court 2. Court 2 hosts the 6v6 at the end." },
+      setup: "4v4 on a full court. Three teams of 3–4 on court 1 (10–14 players): two play, one waits. On each wash, two waiting players fill in the GPAI form on one player and the others serve to targets on court 2. Court 2 hosts the 6v6 at the end." },
     "6v6": { lvl: 5, code: "6v6", name: "6v6, the full game", sub: "The goal", page: "Practice Plans > Practice 6, and Levels and Games",
       setup: "6v6 on one court. Run two 3-minute contact counts, one on each side, as in practices 1 and 6, to see what transferred." }
   };
@@ -165,11 +165,11 @@ body { padding: 8px; }
     { id: "res", tab: "Result" }
   ];
   var CLOSE = [
-    { id: "close", b: "Close", s: "Most games end within 2-3 points" },
+    { id: "close", b: "Close", s: "Most games end within 2–3 points" },
     { id: "side", b: "One side keeps winning", s: "Same pair or team on top, games lopsided" },
     { id: "court", b: "One court is ahead", s: "One court succeeds, the other struggles" }
   ];
-  var PLAYERS = [{ id: "few", b: "Under 10" }, { id: "ok", b: "10-14" }, { id: "many", b: "15 or more" }];
+  var PLAYERS = [{ id: "few", b: "Under 10" }, { id: "ok", b: "10–14" }, { id: "many", b: "15 or more" }];
   var COURTS = [{ id: "1", b: "1 court" }, { id: "2", b: "2 courts" }];
 
   var st;
@@ -285,7 +285,7 @@ body { padding: 8px; }
       (d.move === "up" ? " If the strong side gave you the count, count 3 serve-receives for the other side too before moving the whole court." : "");
     else tip = (d.move === "up" ? "Move only the court that reached two out of three. The other court keeps playing " + cur.code + " until it gets there." : "Count each court on its own. The two courts can play different formats on the same day.");
     var fit = [];
-    if (st.players !== "ok" || st.courts !== "2") fit.push("The site's games are planned for 10-14 players on two courts. With fewer players or one court, waiting players serve to targets or fill in the GPAI form, as in the practice plans.");
+    if (st.players !== "ok" || st.courts !== "2") fit.push("The site's games are planned for 10–14 players on two courts. With fewer players or one court, waiting players serve to targets or fill in the GPAI form, as in the practice plans.");
     if (d.game === "6v6" && st.players === "few") fit.push("6v6 needs 12 players. With fewer, stay on G4, the bridge format, until you have the numbers.");
     if (d.game === "g4" && st.courts === "1") fit.push("With one court, the closing 6v6 runs on the same court after G4.");
     if (st.players === "many") fit.push("With 15 or more, add a waiting pair or team on each court and rotate them in.");

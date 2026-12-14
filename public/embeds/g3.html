@@ -483,7 +483,7 @@ window.GAME_G3 = (function () {
       { scene: 1, dur: 1000, cap: "...and the right player releases and sets again...", ball: { to: TGT_B, h: 1.6, endH: 1.8 }, moves: { B1: [[4.2, 2.4], TGT_B] } },
       { scene: 1, dur: 1000, hold: 1700, tag: "R · Representation", cap: "...this time to the left player. The setter picks the hitter, and players take turns so everyone gets to attack.",
         ball: { to: [3.9, 6.6], h: 1.6, endH: 2.4, kind: "set" }, moves: { B3: [[6.5, 7.3], [4.25, 6.65]] } },
-      { scene: 1, dur: 560, hold: 1150, burst: true, cap: "The left player kills from the back row. Blue wins the triple 2-1.",
+      { scene: 1, dur: 560, hold: 1150, burst: true, cap: "The left player kills from the back row. Blue wins the triple 2–1.",
         ball: { to: [-8.3, 5.9], h: 0.1, kind: "attackA" }, board: { a: 2, t: ["A", "B", "A"] }, callout: [-7.6, 9.6, "Ball 3: blue"] },
       // 3. Rotation: blue wins back the serve. Right -> middle, middle -> left, left -> right (server), via the front.
       { scene: 2, dur: 2400, hold: 1100, tag: "R · Rotation", cap: "Blue won 2 of 3, so blue serves the next triple. A team that wins back the serve rotates clockwise: right to middle, middle to left, left to right.",
@@ -491,7 +491,7 @@ window.GAME_G3 = (function () {
         delay: { B1: 0.1, B2: 0.15 },
         ball: { to: [9.7, 1.8], h: 2.2, endH: 1, kind: "hidden" }, board: { t: [] }, callout: [5.6, 9.3, "Rotate clockwise"] },
       // 4. Adaptation. Blue now: B3 right (serving), B1 middle, B2 left.
-      { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Later, blue leads 7-2. A team leading by 3 can't tip: every attack must be a full swing.",
+      { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Later, blue leads 7–2. A team leading by 3 can't tip: every attack must be a full swing.",
         board: { a: 7, b: 2, hot: "Blue: no tips" }, callout: [6.2, 4.5, "Must swing"] },
       { scene: 3, dur: 900, hold: 1300, tag: "A · Adaptation", cap: "Orange trails by 3, so once per triple it may attack from in front of the 3 m line.",
         board: { hot: "Orange: front attack" }, zones: { ntL: "off", ntLl: "off" } },
@@ -505,8 +505,8 @@ window.GAME_G3 = (function () {
       { scene: 3, dur: 560, hold: 1200, burst: true, tag: "A · Adaptation", cap: "Kill from in front of the 3 m line. Orange has used both aids for this triple.",
         ball: { to: [3.0, 7.9], h: 0.1, kind: "attack" }, board: { b: 3, t: ["B"], hot: "" }, callout: [3.0, 7.9, "Front-court attack"] },
       // 5. Game to 9
-      { scene: 4, dur: 2600, hold: 2400, tag: "R · Rotation", cap: "First to 9. Blue wins 9-6 and moves up a court; orange moves down. A team that wins starts its next game 0-2 down.",
-        board: { a: 9, b: 6, t: [], hot: "Next game: blue starts 0-2" }, zones: { ntL: "rule", ntLl: "rule" },
+      { scene: 4, dur: 2600, hold: 2400, tag: "R · Rotation", cap: "First to 9. Blue wins 9–6 and moves up a court; orange moves down. A team that wins starts its next game 0–2 down.",
+        board: { a: 9, b: 6, t: [], hot: "Next game: blue starts 0–2" }, zones: { ntL: "rule", ntLl: "rule" },
         ball: { to: FEED, h: 2.5, endH: 1.2, kind: "hidden" },
         moves: {
           B3: [[8.0, 2.2], [13.2, 2.2]], B1: [[8.0, 4.6], [13.2, 4.6]], B2: [[8.0, 6.8], [13.2, 6.8]],
