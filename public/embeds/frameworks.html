@@ -18,6 +18,9 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #fff; }
 body { font-family: var(--body); color: var(--ink); font-size: 15px; line-height: 1.38; padding: 8px; }
+/* In a fixed-height Google Sites tile, scroll inside the frame instead of being cut off. */
+html { height: 100%; overflow: hidden; }
+body { height: 100%; overflow-y: auto; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
 a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 2px; }
 p { margin: 0; }
 

@@ -17,6 +17,9 @@
 <style>
 html, body { margin: 0; background: #fff; }
 body { padding: 8px; }
+/* In a fixed-height Google Sites tile, scroll inside the frame instead of being cut off. */
+html { height: 100%; overflow: hidden; }
+body { height: 100%; overflow-y: auto; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
 .sc {
   --court: #1f5aa6; --navy: #13284a; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #fff;
   --gold: #f2c230; --soft: #f4f7fb; --green: #2b8a3e; --greenbg: #eaf6ec; --red: #b3261e; --redbg: #fbecea;
@@ -247,7 +250,7 @@ body { padding: 8px; }
     next.addEventListener("click", advance);
     body.appendChild(panel); main.appendChild(body);
     if (focus) q.focus({ preventScroll: true });
-    if (focus && window.innerWidth <= 680 && window.scrollY > prog.offsetTop) window.scrollTo({ top: prog.offsetTop - 8 });
+    if (focus && window.innerWidth <= 680 && document.body.scrollTop > prog.offsetTop) document.body.scrollTo({ top: prog.offsetTop - 8 });
   }
 
   function scoreText() { var s = state.pts.reduce(function (a, b) { return a + b; }, 0); return "Score " + s + " / " + (state.frames.length * 2); }
