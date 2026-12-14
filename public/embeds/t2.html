@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T2 animated court diagram</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<title>T2a forearm pass animated court diagram</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>body{margin:0;padding:8px;background:#fff}.ca+.ca{margin-top:24px}
 .ca {
   --court: #1f5aa6; --ink: #142030; --muted: #566375; --rule: #d6dde6; --panel: #ffffff;
@@ -393,7 +393,7 @@
 })();
 
 window.GAME_T2 = (function () {
-  // Forearm pass task card (c2). Partner serves from the left end line; three passers receive in a line on the right side.
+  // Forearm pass task card (T2a). Partner serves from the left end line; three passers receive in a line on the right side.
   // Right team faces the net (toward -u), so its right sideline is v = 0. Setter spot: 2 m off the net, 3 m from the right sideline.
   // Passers stand in a line about 6 m off the net, one per 3 m lane: R (right), M (middle), L (left).
   // 0-4 pass rating (the team's pass numbers). 4 and 3 only count if the pass goes higher than the antenna.
@@ -416,7 +416,7 @@ window.GAME_T2 = (function () {
   }
   const cell = (k, bd) => bd[k][1] ? `<span class="bd">${k} <b>${bd[k][0]}</b>&thinsp;/&thinsp;${bd[k][1] * 4} &middot; avg ${(bd[k][0] / bd[k][1]).toFixed(1)}</span>` : `<span class="bd">${k} &ndash;</span>`;
   return {
-    code: "T2",
+    code: "T2a",
     name: "Forearm pass (serve receive and free ball)",
     alt: "Animated top-down diagram of the forearm pass task card: a partner serves 12 balls from the far end line to three passers standing in a line about 6 m off the net (right, middle and left lanes, 4 serves aimed at each lane). The passer who takes the serve rates the pass 0 to 4: 4 = higher than the antenna and in the target zone around the setter spot, a ball and a half to 2 m off the net, so the setter has every option including the middle; 3 = higher than the antenna and in front of the 3 m line but outside the target zone or tight on the net, so no middle; 2 = high but behind the 3 m line; 1 = kept up but low, a scramble; 0 = ace, shank or over the net. A serve into the seam between two passers is called with \"Mine!\". Each passer's score is out of 4 per serve they took, then the passers rotate one spot.",
     bounds: { u0: -11.0, u1: 10.2, v0: -1.4, v1: 9.8 },
